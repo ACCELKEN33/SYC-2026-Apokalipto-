@@ -164,8 +164,7 @@
         <p>&copy; 2026 Kelompok Apokalipto • SYC 2026. All rights reserved.</p>
     </footer>
 
-    <!-- SATU SCRIPT UTUH: GALERI + LIGHTBOX + FIREBASE FIRESTORE + FOTO + SEARCH + DELETE -->
-<!-- SATU SCRIPT UTUH: GALERI + LIGHTBOX + FIREBASE FIRESTORE + FOTO + SEARCH + ADMIN DELETE -->
+    <!-- SATU SCRIPT UTUH: GALERI + LIGHTBOX + FIREBASE FIRESTORE + FOTO + SEARCH + DELETE + PERFORMA + ZONA WAKTU -->
     <script type="module">
         import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
         import { getFirestore, collection, addDoc, deleteDoc, doc, query, orderBy, onSnapshot, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
@@ -188,6 +187,8 @@
         const ADMIN_DELETE_KEY = "KENNETH_ADMIN_2026"; // Ganti dengan kode rahasia khusus admin kamu
         const MAX_INPUT_PHOTO_SIZE = 10 * 1024 * 1024;
         const MAX_COMPRESSED_CHARS = 700000;
+        const INITIAL_MESSAGE_LIMIT = 20;
+        const LOAD_MORE_STEP = 20;
 
         // ================= DATA GALERI =================
         const galleryData = {
@@ -243,6 +244,17 @@
                 }
             } catch (_) {}
             return "";
+        }
+
+        function getUserTimeZoneLabel() {
+            const tz = Intl.DateTimeFormat().resolvedOptions().timeZone || "";
+            if (tz === "Asia/Jakarta" || tz === "Asia/Pontianak") return "WIB";
+            if (tz === "Asia/Makassar" || tz === "Asia/Ujung_Pandang") return "WITA";
+            if (tz === "Asia/Jayapura") return "WIT";
+
+            const parts = new Intl.DateTimeFormat('id-ID', { timeZoneName: 'short' }).formatToParts(new Date());
+            const tzPart = parts.find(p => p.type === 'timeZoneName');
+            return tzPart ? tzPart.value : "WIB";
         }
 
         // ================= GALERI & LIGHTBOX =================
@@ -317,7 +329,7 @@
         window.nextPhoto = nextPhoto;
         window.prevPhoto = prevPhoto;
 
-        // ================= PAPAN PESAN + FOTO + SEARCH + ADMIN DELETE =================
+        // ================= PAPAN PESAN + FOTO + SEARCH + DELETE + PERFORMA =================
         const form = document.getElementById('pesanForm');
         const notifAlert = document.getElementById('notifAlert');
         const listPesan = document.getElementById('listPesan');
@@ -332,6 +344,8 @@
         let selectedPhoto = null;
         let previewObjectUrl = null;
         let allMessages = [];
+        let visibleLimit = INITIAL_MESSAGE_LIMIT;
+        let searchDebounceTimer = null;
 
         function showNotif(type, text) {
             notifAlert.className = type === 'error'
@@ -429,7 +443,6 @@
             });
         }
 
-        // Hanya admin dengan ADMIN_DELETE_KEY yang bisa menghapus pesan
         async function deleteMessage(id, senderName) {
             const inputAdminKey = prompt(`Khusus Admin: masukkan kode admin untuk menghapus pesan dari "${senderName || 'anggota'}":`);
             if (inputAdminKey === null) return;
@@ -452,37 +465,61 @@
 
         window.deleteMessage = deleteMessage;
 
+        function loadMoreMessages() {
+            visibleLimit += LOAD_MORE_STEP;
+            renderMessages();
+        }
+
+        window.loadMoreMessages = loadMoreMessages;
+
         function renderMessages() {
             const keyword = searchNamaInput.value.trim().toLowerCase();
-            const filtered = keyword
+            const isSearching = keyword.length > 0;
+            const filtered = isSearching
                 ? allMessages.filter(m => (m.name || "").toLowerCase().includes(keyword))
                 : allMessages;
 
-            listPesan.innerHTML = "";
+            const fragment = document.createDocumentFragment();
 
             if (filtered.length === 0) {
-                const msg = keyword
+                const msg = isSearching
                     ? `Tidak ada pesan dengan nama "${escapeHtml(searchNamaInput.value.trim())}".`
                     : "Belum ada pesan masuk. Jadilah yang pertama mengirim pesan!";
                 listPesan.innerHTML = `<div class="text-center py-6 text-gray-500 text-sm">${msg}</div>`;
                 return;
             }
 
-            filtered.forEach((data) => {
+            const itemsToRender = isSearching ? filtered : filtered.slice(0, visibleLimit);
+
+            itemsToRender.forEach((data) => {
                 let timeString = "Baru saja";
                 if (data.createdAt && typeof data.createdAt.toDate === 'function') {
                     const date = data.createdAt.toDate();
-                    timeString = date.toLocaleString('id-ID', {
-                        day: '2-digit', month: 'short',
-                        hour: '2-digit', minute: '2-digit'
-                    }) + " WIB";
+                    const tzLabel = data.senderTz || getUserTimeZoneLabel();
+                    const tzMap = {
+                        WIB: "Asia/Jakarta",
+                        WITA: "Asia/Makassar",
+                        WIT: "Asia/Jayapura"
+                    };
+
+                    const formatOptions = {
+                        day: '2-digit',
+                        month: 'short',
+                        hour: '2-digit',
+                        minute: '2-digit'
+                    };
+                    if (tzMap[tzLabel]) {
+                        formatOptions.timeZone = tzMap[tzLabel];
+                    }
+
+                    timeString = `${date.toLocaleString('id-ID', formatOptions)} ${tzLabel}`;
                 }
 
                 const safePhoto = sanitizeImageSrc(data.photoData || data.mediaUrl);
                 const photoHtml = safePhoto
                     ? `
                         <div class="mt-3 rounded-xl overflow-hidden bg-black border border-apokalipto-border">
-                            <img src="${safePhoto}" alt="Foto dari ${escapeHtml(data.name)}" loading="lazy" class="w-full max-h-80 object-contain bg-black">
+                            <img src="${safePhoto}" alt="Foto dari ${escapeHtml(data.name)}" loading="lazy" decoding="async" class="w-full max-h-80 object-contain bg-black">
                         </div>
                     `
                     : "";
@@ -503,11 +540,29 @@
                     <p class="text-gray-300 text-sm whitespace-pre-line">${escapeHtml(data.message)}</p>
                     ${photoHtml}
                 `;
-                listPesan.appendChild(card);
+                fragment.appendChild(card);
             });
+
+            if (!isSearching && filtered.length > itemsToRender.length) {
+                const remaining = filtered.length - itemsToRender.length;
+                const moreWrap = document.createElement('div');
+                moreWrap.className = "pt-2 text-center";
+                moreWrap.innerHTML = `
+                    <button type="button" onclick="loadMoreMessages()" class="px-5 py-2.5 text-xs font-bold uppercase tracking-wider text-apokalipto-yellow bg-black/60 hover:bg-black border border-apokalipto-border hover:border-apokalipto-yellow rounded-xl transition">
+                        Muat ${Math.min(remaining, LOAD_MORE_STEP)} Pesan Sebelumnya (${remaining} tersisa)
+                    </button>
+                `;
+                fragment.appendChild(moreWrap);
+            }
+
+            listPesan.innerHTML = "";
+            listPesan.appendChild(fragment);
         }
 
-        searchNamaInput.addEventListener('input', renderMessages);
+        searchNamaInput.addEventListener('input', () => {
+            clearTimeout(searchDebounceTimer);
+            searchDebounceTimer = setTimeout(renderMessages, 200);
+        });
 
         form.addEventListener('submit', async (e) => {
             e.preventDefault();
@@ -535,6 +590,7 @@
                     name: nama,
                     message: pesan,
                     photoData,
+                    senderTz: getUserTimeZoneLabel(),
                     createdAt: serverTimestamp()
                 });
 
