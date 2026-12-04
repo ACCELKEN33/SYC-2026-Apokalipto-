@@ -149,20 +149,52 @@
                 <!-- Panel Admin Ban / Unban Perangkat -->
                 <div class="mt-8 pt-6 border-t border-apokalipto-border/70">
                     <div class="flex items-center justify-between gap-2">
-                        <span class="text-xs text-gray-500">Moderasi Perangkat (<span id="bannedCount">0</span> diblokir)</span>
+                        <span class="text-xs text-gray-500">Moderasi Perangkat (<span id="bannedCount">0</span> perangkat)</span>
                         <button type="button" id="btnToggleBanPanel" class="text-xs font-semibold text-gray-400 hover:text-apokalipto-yellow transition">
                             Kelola Daftar Ban (Admin)
                         </button>
                     </div>
                     <div id="banPanel" class="hidden mt-4 bg-black/50 border border-apokalipto-border rounded-2xl p-4">
                         <div id="bannedListContainer" class="space-y-2 text-xs text-gray-400">
-                            Belum ada perangkat yang diblokir.
+                            Belum ada perangkat dalam daftar.
                         </div>
                     </div>
                 </div>
             </div>
         </div>
     </section>
+
+    <!-- MODAL ADMIN: PILIH CHAT DARI PERANGKAT YANG AKAN DI-BAN -->
+    <div id="banSelectModal" class="fixed inset-0 z-50 bg-black/85 backdrop-blur-sm hidden flex items-center justify-center p-4">
+        <div class="bg-apokalipto-card border border-apokalipto-border rounded-3xl max-w-lg w-full p-6 shadow-2xl">
+            <div class="flex items-start justify-between gap-3 mb-3">
+                <div>
+                    <h4 class="text-lg font-extrabold text-white">Ban Perangkat &amp; Pilih Chat</h4>
+                    <p id="banModalSubtitle" class="text-xs text-gray-400 mt-0.5"></p>
+                </div>
+                <button type="button" id="btnCloseBanModal" class="text-gray-400 hover:text-white text-xl font-bold px-2">&times;</button>
+            </div>
+
+            <div class="flex items-center justify-between gap-2 mb-3 pb-2 border-b border-apokalipto-border/70 text-xs">
+                <span class="text-gray-400">Pilih chat dari perangkat ini yang mau dihapus sekalian:</span>
+                <div class="flex items-center gap-3 shrink-0">
+                    <button type="button" id="btnSelectAllDeviceChats" class="text-apokalipto-yellow hover:underline font-semibold">Pilih Semua</button>
+                    <button type="button" id="btnClearAllDeviceChats" class="text-gray-400 hover:text-white">Kosongkan</button>
+                </div>
+            </div>
+
+            <div id="deviceChatCheckboxList" class="space-y-2 max-h-64 overflow-y-auto pr-1 mb-5"></div>
+
+            <div class="flex justify-end gap-3">
+                <button type="button" id="btnCancelBanModal" class="px-4 py-2.5 rounded-xl text-xs font-bold bg-black border border-apokalipto-border text-gray-300 hover:text-white transition">
+                    Batal
+                </button>
+                <button type="button" id="btnConfirmBanDevice" class="px-5 py-2.5 rounded-xl text-xs font-bold bg-rose-600 hover:bg-rose-500 text-white transition">
+                    Konfirmasi Ban Perangkat
+                </button>
+            </div>
+        </div>
+    </div>
 
     <!-- LIGHTBOX -->
     <div id="lightbox" class="fixed inset-0 z-50 bg-black/90 backdrop-blur-md hidden flex items-center justify-center p-4">
@@ -183,7 +215,7 @@
         <p>&copy; 2026 Kelompok Apokalipto • SYC 2026. All rights reserved.</p>
     </footer>
 
-    <!-- SATU SCRIPT UTUH: GALERI + LIGHTBOX + ZOOM FOTO PESAN + FIREBASE FIRESTORE + FOTO + SEARCH + DELETE BY DEVICE/SESSION/ADMIN + DEVICE BAN & UNBAN + PERFORMA + ZONA WAKTU -->
+    <!-- SATU SCRIPT UTUH: GALERI + LIGHTBOX + ZOOM FOTO PESAN + FIREBASE FIRESTORE + FOTO + SEARCH + DELETE BY DEVICE/SESSION/ADMIN + DEVICE BAN & SELECTIVE CHAT DELETE + PERFORMA + ZONA WAKTU -->
     <script type="module">
         import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
         import { getFirestore, collection, addDoc, deleteDoc, doc, setDoc, query, orderBy, onSnapshot, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
@@ -455,7 +487,7 @@
             }
         });
 
-        // ================= PAPAN PESAN + FOTO + SEARCH + DELETE BY DEVICE/SESSION/ADMIN + DEVICE BAN & UNBAN + PERFORMA =================
+        // ================= PAPAN PESAN + FOTO + SEARCH + DELETE BY DEVICE/SESSION/ADMIN + DEVICE BAN & SELECTIVE CHAT DELETE + PERFORMA =================
         const form = document.getElementById('pesanForm');
         const notifAlert = document.getElementById('notifAlert');
         const listPesan = document.getElementById('listPesan');
@@ -472,11 +504,21 @@
         const banPanel = document.getElementById('banPanel');
         const bannedListContainer = document.getElementById('bannedListContainer');
 
+        const banSelectModal = document.getElementById('banSelectModal');
+        const banModalSubtitle = document.getElementById('banModalSubtitle');
+        const deviceChatCheckboxList = document.getElementById('deviceChatCheckboxList');
+        const btnCloseBanModal = document.getElementById('btnCloseBanModal');
+        const btnCancelBanModal = document.getElementById('btnCancelBanModal');
+        const btnConfirmBanDevice = document.getElementById('btnConfirmBanDevice');
+        const btnSelectAllDeviceChats = document.getElementById('btnSelectAllDeviceChats');
+        const btnClearAllDeviceChats = document.getElementById('btnClearAllDeviceChats');
+
         let selectedPhoto = null;
         let previewObjectUrl = null;
         let allMessages = [];
         let bannedClients = [];
         let banPanelUnlocked = false;
+        let pendingBanTarget = null;
         let visibleLimit = INITIAL_MESSAGE_LIMIT;
         let searchDebounceTimer = null;
 
@@ -501,21 +543,22 @@
             if (!banPanelUnlocked) return;
 
             if (bannedClients.length === 0) {
-                bannedListContainer.innerHTML = '<div class="text-gray-500">Belum ada perangkat yang diblokir.</div>';
+                bannedListContainer.innerHTML = '<div class="text-gray-500">Belum ada perangkat yang masuk daftar ban.</div>';
                 return;
             }
 
             bannedListContainer.innerHTML = bannedClients.map((item) => {
                 const cid = String(item.clientId || item.id);
-                const labelName = escapeHtml(item.lastSenderName || "Tidak diketahui");
+                const labelName = escapeHtml(item.lastSenderName || "Perangkat");
                 const shortId = escapeHtml(cid.slice(0, 14));
+                const deviceMsgCount = allMessages.filter((m) => String(m.clientId || "") === cid).length;
                 const safeCidJs = JSON.stringify(cid);
                 const safeNameJs = JSON.stringify(String(item.lastSenderName || ""));
                 return `
                     <div class="flex items-center justify-between gap-2 bg-black/60 border border-apokalipto-border/80 px-3 py-2 rounded-xl">
                         <div class="truncate">
-                            <span class="font-semibold text-red-300">${labelName}</span>
-                            <span class="text-gray-500 ml-1.5">(${shortId}...)</span>
+                            <span class="font-semibold text-gray-200">${labelName}</span>
+                            <span class="text-gray-500 ml-1.5">(${shortId}... • ${deviceMsgCount} chat)</span>
                         </div>
                         <button type="button" onclick='unbanClientDevice(${safeCidJs}, ${safeNameJs})' class="text-xs font-semibold text-apokalipto-yellow hover:underline shrink-0">
                             Unban
@@ -539,7 +582,31 @@
             renderBanPanel();
         });
 
-        async function banClientDevice(targetClientId, senderName) {
+        function closeBanSelectModal() {
+            pendingBanTarget = null;
+            deviceChatCheckboxList.innerHTML = "";
+            banSelectModal.classList.add('hidden');
+        }
+
+        btnCloseBanModal.addEventListener('click', closeBanSelectModal);
+        btnCancelBanModal.addEventListener('click', closeBanSelectModal);
+        banSelectModal.addEventListener('click', (e) => {
+            if (e.target === banSelectModal) closeBanSelectModal();
+        });
+
+        btnSelectAllDeviceChats.addEventListener('click', () => {
+            deviceChatCheckboxList.querySelectorAll('input[type="checkbox"]').forEach((cb) => {
+                cb.checked = true;
+            });
+        });
+
+        btnClearAllDeviceChats.addEventListener('click', () => {
+            deviceChatCheckboxList.querySelectorAll('input[type="checkbox"]').forEach((cb) => {
+                cb.checked = false;
+            });
+        });
+
+        async function openBanDeviceModal(targetClientId, senderName, triggerMessageId) {
             if (!targetClientId) {
                 showNotif('error', "❌ Pesan ini tidak punya ID perangkat (pesan lama sebelum fitur aktif).");
                 return;
@@ -557,22 +624,77 @@
                 return;
             }
 
-            if (!confirm(`Yakin mau memblokir (BAN) perangkat dari "${senderName || 'anggota'}" agar tidak bisa mengirim pesan lagi?`)) {
-                return;
+            const deviceMessages = allMessages.filter((m) => String(m.clientId || "") === String(targetClientId));
+            pendingBanTarget = {
+                clientId: String(targetClientId),
+                senderName: String(senderName || "")
+            };
+
+            banModalSubtitle.innerText = `Perangkat ${String(targetClientId).slice(0, 16)}... (terakhir memakai nama "${senderName || 'Anggota'}")`;
+
+            if (deviceMessages.length === 0) {
+                deviceChatCheckboxList.innerHTML = '<div class="text-xs text-gray-500 py-3">Tidak ada chat aktif dari perangkat ini.</div>';
+            } else {
+                deviceChatCheckboxList.innerHTML = deviceMessages.map((msg) => {
+                    const isTrigger = String(msg.id) === String(triggerMessageId);
+                    const previewText = escapeHtml((msg.message || "").trim() || (msg.photoData ? "[Foto saja]" : "-"));
+                    const msgName = escapeHtml(msg.name || "Anggota");
+                    return `
+                        <label class="flex items-start gap-2.5 bg-black/60 border border-apokalipto-border/80 hover:border-apokalipto-yellow/60 p-3 rounded-xl cursor-pointer transition">
+                            <input type="checkbox" value="${escapeHtml(msg.id)}" ${isTrigger ? "checked" : ""} class="mt-1 accent-rose-500 rounded cursor-pointer">
+                            <div class="min-w-0 flex-1 text-xs">
+                                <div class="flex items-center justify-between gap-2">
+                                    <span class="font-bold text-apokalipto-yellow">${msgName}</span>
+                                    ${msg.photoData ? '<span class="text-[10px] text-gray-400">Ada foto</span>' : ''}
+                                </div>
+                                <p class="text-gray-300 mt-0.5 line-clamp-2 whitespace-pre-line">${previewText}</p>
+                            </div>
+                        </label>
+                    `;
+                }).join("");
             }
 
+            banSelectModal.classList.remove('hidden');
+        }
+
+        btnConfirmBanDevice.addEventListener('click', async () => {
+            if (!pendingBanTarget) return;
+
+            const checkedIds = Array.from(deviceChatCheckboxList.querySelectorAll('input[type="checkbox"]:checked'))
+                .map((cb) => cb.value);
+
+            const confirmMsg = checkedIds.length > 0
+                ? `Ban perangkat ini dan hapus ${checkedIds.length} chat terpilih?`
+                : "Ban perangkat ini tanpa menghapus chat apa pun?";
+            if (!confirm(confirmMsg)) return;
+
+            btnConfirmBanDevice.disabled = true;
             try {
-                await setDoc(doc(db, BANNED_COLLECTION, String(targetClientId)), {
-                    clientId: String(targetClientId),
-                    lastSenderName: String(senderName || ""),
+                await setDoc(doc(db, BANNED_COLLECTION, pendingBanTarget.clientId), {
+                    clientId: pendingBanTarget.clientId,
+                    lastSenderName: pendingBanTarget.senderName,
                     bannedAt: serverTimestamp()
                 });
-                showNotif('success', `🚫 Perangkat dari "${senderName || 'anggota'}" berhasil di-ban.`);
+
+                for (const msgId of checkedIds) {
+                    await deleteDoc(doc(db, "apokalipto_messages", msgId));
+                }
+
+                const deletedCount = checkedIds.length;
+                closeBanSelectModal();
+                showNotif(
+                    'success',
+                    deletedCount > 0
+                        ? `🚫 Perangkat berhasil di-ban dan ${deletedCount} chat terpilih dihapus.`
+                        : "🚫 Perangkat berhasil di-ban."
+                );
             } catch (error) {
-                console.error("Error banning client: ", error);
-                showNotif('error', "❌ Gagal memblokir perangkat. Cek aturan (Rules) Firestore kamu.");
+                console.error("Error confirming device ban: ", error);
+                showNotif('error', "❌ Gagal memproses ban perangkat. Cek aturan (Rules) Firestore kamu.");
+            } finally {
+                btnConfirmBanDevice.disabled = false;
             }
-        }
+        });
 
         async function unbanClientDevice(targetClientId, senderName) {
             if (!targetClientId) return;
@@ -590,14 +712,14 @@
 
             try {
                 await deleteDoc(doc(db, BANNED_COLLECTION, String(targetClientId)));
-                showNotif('success', `✅ Ban perangkat "${senderName || 'anggota'}" telah dibuka (unban berhasil).`);
+                showNotif('success', `✅ Ban perangkat "${senderName || 'anggota'}" telah dibuka.`);
             } catch (error) {
                 console.error("Error unbanning client: ", error);
                 showNotif('error', "❌ Gagal membuka ban. Cek aturan (Rules) Firestore kamu.");
             }
         }
 
-        window.banClientDevice = banClientDevice;
+        window.banClientDevice = openBanDeviceModal;
         window.unbanClientDevice = unbanClientDevice;
 
         function showNotif(type, text) {
@@ -792,15 +914,12 @@
                 const safeNameJs = JSON.stringify(String(data.name || ""));
                 const safeClientIdJs = JSON.stringify(String(data.clientId || ""));
                 const ownClient = isMessageFromCurrentClient(data);
-                const isSenderBanned = Boolean(data.clientId) && bannedClients.some((b) => String(b.clientId || b.id) === String(data.clientId));
                 const deleteBtnLabel = ownClient ? "Hapus (perangkat ini)" : "Hapus";
                 const deleteBtnClass = ownClient
                     ? "text-xs font-semibold text-amber-300 hover:text-amber-200 transition"
                     : "text-xs font-semibold text-red-400 hover:text-red-300 transition";
                 const banActionBtnHtml = (!ownClient && data.clientId)
-                    ? (isSenderBanned
-                        ? `<button type="button" onclick='unbanClientDevice(${safeClientIdJs}, ${safeNameJs})' class="text-xs font-semibold text-apokalipto-yellow hover:underline transition">Unban</button>`
-                        : `<button type="button" onclick='banClientDevice(${safeClientIdJs}, ${safeNameJs})' class="text-xs font-semibold text-rose-400 hover:text-rose-300 transition">Ban</button>`)
+                    ? `<button type="button" onclick='banClientDevice(${safeClientIdJs}, ${safeNameJs}, ${safeIdJs})' class="text-xs font-semibold text-rose-400 hover:text-rose-300 transition">Ban</button>`
                     : "";
 
                 const card = document.createElement('div');
@@ -810,7 +929,6 @@
                         <div class="flex items-center gap-2">
                             <span class="font-bold text-apokalipto-yellow text-sm">${escapeHtml(data.name)}</span>
                             ${ownClient ? '<span class="text-[10px] px-2 py-0.5 rounded-full bg-apokalipto-yellow/15 text-apokalipto-yellow font-semibold">Perangkat/device Ini</span>' : ''}
-                            ${isSenderBanned ? '<span class="text-[10px] px-2 py-0.5 rounded-full bg-red-950 text-red-300 border border-red-800 font-semibold">Diblokir</span>' : ''}
                         </div>
                         <div class="flex items-center gap-3">
                             <span class="text-xs text-gray-500">${timeString}</span>
@@ -903,6 +1021,7 @@
                 ...docSnap.data()
             }));
             renderMessages();
+            renderBanPanel();
         }, (error) => {
             console.error("Gagal memuat pesan: ", error);
             listPesan.innerHTML = '<div class="text-center py-6 text-red-400 text-sm">Gagal memuat pesan. Cek aturan (Rules) Firestore.</div>';
