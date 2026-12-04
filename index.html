@@ -655,7 +655,7 @@
                     <div class="flex justify-between items-center gap-2 mb-1">
                         <div class="flex items-center gap-2">
                             <span class="font-bold text-apokalipto-yellow text-sm">${escapeHtml(data.name)}</span>
-                            ${ownClient ? '<span class="text-[10px] px-2 py-0.5 rounded-full bg-apokalipto-yellow/15 text-apokalipto-yellow font-semibold">HP Ini</span>' : ''}
+                            ${ownClient ? '<span class="text-[10px] px-2 py-0.5 rounded-full bg-apokalipto-yellow/15 text-apokalipto-yellow font-semibold">Perangkat/device Ini</span>' : ''}
                         </div>
                         <div class="flex items-center gap-3">
                             <span class="text-xs text-gray-500">${timeString}</span>
@@ -697,7 +697,7 @@
             const pesan = document.getElementById('isiPesan').value.trim();
 
             if (token !== TOKEN_VALID) {
-                showNotif('error', "❌ Token salah! Orang luar tidak bisa mengirim pesan. Minta token ke anggota kelompok ya.");
+                showNotif('error', "❌ Token salah! Orang luar tidak bisa mengirim pesan. Maaf ya khusus anggota kelompok Apokalipto aja.");
                 return;
             }
 
