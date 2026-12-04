@@ -93,6 +93,10 @@
                 <p class="text-gray-400 text-sm mt-1">Masukkan token khusus kelompok sebelum mengirim pesan agar tidak ada spam dari luar.</p>
             </div>
 
+            <div id="banBanner" class="hidden mb-6 p-4 rounded-xl text-sm font-medium bg-red-950/90 border border-red-700 text-red-200">
+                🚫 Perangkat ini telah diblokir dari pengiriman pesan karena pelanggaran/spam. Hubungi admin jika ada kekeliruan.
+            </div>
+
             <form id="pesanForm" class="space-y-5">
                 <div>
                     <label class="block text-xs font-bold uppercase tracking-wider text-gray-400 mb-2">Nama Anggota</label>
@@ -122,7 +126,7 @@
                     </div>
                 </div>
 
-                <button type="submit" id="btnKirim" class="w-full py-4 font-bold text-black bg-apokalipto-yellow hover:bg-apokalipto-yellowHover transition rounded-xl shadow-lg shadow-apokalipto-yellow/10 disabled:opacity-60">
+                <button type="submit" id="btnKirim" class="w-full py-4 font-bold text-black bg-apokalipto-yellow hover:bg-apokalipto-yellowHover transition rounded-xl shadow-lg shadow-apokalipto-yellow/10 disabled:opacity-60 disabled:cursor-not-allowed">
                     Kirim Pesan ke Papan
                 </button>
             </form>
@@ -140,6 +144,21 @@
 
                 <div id="listPesan" class="space-y-4">
                     <div class="text-center py-6 text-gray-500 text-sm">Memuat pesan dari server...</div>
+                </div>
+
+                <!-- Panel Admin Ban / Unban Perangkat -->
+                <div class="mt-8 pt-6 border-t border-apokalipto-border/70">
+                    <div class="flex items-center justify-between gap-2">
+                        <span class="text-xs text-gray-500">Moderasi Perangkat (<span id="bannedCount">0</span> diblokir)</span>
+                        <button type="button" id="btnToggleBanPanel" class="text-xs font-semibold text-gray-400 hover:text-apokalipto-yellow transition">
+                            Kelola Daftar Ban (Admin)
+                        </button>
+                    </div>
+                    <div id="banPanel" class="hidden mt-4 bg-black/50 border border-apokalipto-border rounded-2xl p-4">
+                        <div id="bannedListContainer" class="space-y-2 text-xs text-gray-400">
+                            Belum ada perangkat yang diblokir.
+                        </div>
+                    </div>
                 </div>
             </div>
         </div>
@@ -164,10 +183,10 @@
         <p>&copy; 2026 Kelompok Apokalipto • SYC 2026. All rights reserved.</p>
     </footer>
 
-    <!-- SATU SCRIPT UTUH: GALERI + LIGHTBOX + ZOOM FOTO PESAN + FIREBASE FIRESTORE + FOTO + SEARCH + DELETE BY DEVICE/SESSION/ADMIN + PERFORMA + ZONA WAKTU -->
+    <!-- SATU SCRIPT UTUH: GALERI + LIGHTBOX + ZOOM FOTO PESAN + FIREBASE FIRESTORE + FOTO + SEARCH + DELETE BY DEVICE/SESSION/ADMIN + DEVICE BAN & UNBAN + PERFORMA + ZONA WAKTU -->
     <script type="module">
         import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
-        import { getFirestore, collection, addDoc, deleteDoc, doc, query, orderBy, onSnapshot, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
+        import { getFirestore, collection, addDoc, deleteDoc, doc, setDoc, query, orderBy, onSnapshot, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
 
         // ================= FIREBASE =================
         const firebaseConfig = {
@@ -187,6 +206,7 @@
         const ADMIN_DELETE_KEY = "KENNETH_ADMIN_2026";
         const CLIENT_ID_STORAGE_KEY = "apokalipto_client_id_v1";
         const SESSION_ID_STORAGE_KEY = "apokalipto_session_id_v1";
+        const BANNED_COLLECTION = "apokalipto_banned_clients";
         const MAX_INPUT_PHOTO_SIZE = 10 * 1024 * 1024;
         const MAX_COMPRESSED_CHARS = 700000;
         const INITIAL_MESSAGE_LIMIT = 20;
@@ -435,7 +455,7 @@
             }
         });
 
-        // ================= PAPAN PESAN + FOTO + SEARCH + DELETE BY DEVICE/SESSION/ADMIN + PERFORMA =================
+        // ================= PAPAN PESAN + FOTO + SEARCH + DELETE BY DEVICE/SESSION/ADMIN + DEVICE BAN & UNBAN + PERFORMA =================
         const form = document.getElementById('pesanForm');
         const notifAlert = document.getElementById('notifAlert');
         const listPesan = document.getElementById('listPesan');
@@ -446,12 +466,139 @@
         const previewBox = document.getElementById('previewBox');
         const btnHapusFoto = document.getElementById('btnHapusFoto');
         const searchNamaInput = document.getElementById('searchNama');
+        const banBanner = document.getElementById('banBanner');
+        const bannedCountEl = document.getElementById('bannedCount');
+        const btnToggleBanPanel = document.getElementById('btnToggleBanPanel');
+        const banPanel = document.getElementById('banPanel');
+        const bannedListContainer = document.getElementById('bannedListContainer');
 
         let selectedPhoto = null;
         let previewObjectUrl = null;
         let allMessages = [];
+        let bannedClients = [];
+        let banPanelUnlocked = false;
         let visibleLimit = INITIAL_MESSAGE_LIMIT;
         let searchDebounceTimer = null;
+
+        function isCurrentClientBanned() {
+            return bannedClients.some((b) => String(b.clientId || b.id) === String(currentClientId));
+        }
+
+        function syncBanFormState() {
+            const banned = isCurrentClientBanned();
+            banBanner.classList.toggle('hidden', !banned);
+            const inputs = form.querySelectorAll('input, textarea, button');
+            inputs.forEach((el) => {
+                el.disabled = banned;
+            });
+            if (!banned) {
+                btnKirim.disabled = false;
+            }
+        }
+
+        function renderBanPanel() {
+            bannedCountEl.innerText = String(bannedClients.length);
+            if (!banPanelUnlocked) return;
+
+            if (bannedClients.length === 0) {
+                bannedListContainer.innerHTML = '<div class="text-gray-500">Belum ada perangkat yang diblokir.</div>';
+                return;
+            }
+
+            bannedListContainer.innerHTML = bannedClients.map((item) => {
+                const cid = String(item.clientId || item.id);
+                const labelName = escapeHtml(item.lastSenderName || "Tidak diketahui");
+                const shortId = escapeHtml(cid.slice(0, 14));
+                const safeCidJs = JSON.stringify(cid);
+                const safeNameJs = JSON.stringify(String(item.lastSenderName || ""));
+                return `
+                    <div class="flex items-center justify-between gap-2 bg-black/60 border border-apokalipto-border/80 px-3 py-2 rounded-xl">
+                        <div class="truncate">
+                            <span class="font-semibold text-red-300">${labelName}</span>
+                            <span class="text-gray-500 ml-1.5">(${shortId}...)</span>
+                        </div>
+                        <button type="button" onclick='unbanClientDevice(${safeCidJs}, ${safeNameJs})' class="text-xs font-semibold text-apokalipto-yellow hover:underline shrink-0">
+                            Unban
+                        </button>
+                    </div>
+                `;
+            }).join("");
+        }
+
+        btnToggleBanPanel.addEventListener('click', () => {
+            if (!banPanelUnlocked) {
+                const key = prompt("Khusus Admin: masukkan kode admin untuk melihat & mengelola daftar perangkat ter-ban:");
+                if (key === null) return;
+                if (key.trim() !== ADMIN_DELETE_KEY) {
+                    showNotif('error', "❌ Kode admin salah!");
+                    return;
+                }
+                banPanelUnlocked = true;
+            }
+            banPanel.classList.toggle('hidden');
+            renderBanPanel();
+        });
+
+        async function banClientDevice(targetClientId, senderName) {
+            if (!targetClientId) {
+                showNotif('error', "❌ Pesan ini tidak punya ID perangkat (pesan lama sebelum fitur aktif).");
+                return;
+            }
+            if (String(targetClientId) === String(currentClientId)) {
+                showNotif('error', "❌ Kamu tidak bisa memblokir perangkatmu sendiri.");
+                return;
+            }
+
+            const inputAdminKey = prompt(`Khusus Admin: masukkan kode admin untuk BAN perangkat pengirim "${senderName || 'anggota'}":`);
+            if (inputAdminKey === null) return;
+
+            if (inputAdminKey.trim() !== ADMIN_DELETE_KEY) {
+                showNotif('error', "❌ Akses ditolak! Kode admin salah.");
+                return;
+            }
+
+            if (!confirm(`Yakin mau memblokir (BAN) perangkat dari "${senderName || 'anggota'}" agar tidak bisa mengirim pesan lagi?`)) {
+                return;
+            }
+
+            try {
+                await setDoc(doc(db, BANNED_COLLECTION, String(targetClientId)), {
+                    clientId: String(targetClientId),
+                    lastSenderName: String(senderName || ""),
+                    bannedAt: serverTimestamp()
+                });
+                showNotif('success', `🚫 Perangkat dari "${senderName || 'anggota'}" berhasil di-ban.`);
+            } catch (error) {
+                console.error("Error banning client: ", error);
+                showNotif('error', "❌ Gagal memblokir perangkat. Cek aturan (Rules) Firestore kamu.");
+            }
+        }
+
+        async function unbanClientDevice(targetClientId, senderName) {
+            if (!targetClientId) return;
+            const inputAdminKey = prompt(`Khusus Admin: masukkan kode admin untuk UNBAN perangkat "${senderName || targetClientId}":`);
+            if (inputAdminKey === null) return;
+
+            if (inputAdminKey.trim() !== ADMIN_DELETE_KEY) {
+                showNotif('error', "❌ Akses ditolak! Kode admin salah.");
+                return;
+            }
+
+            if (!confirm(`Yakin mau membuka blokir (UNBAN) perangkat dari "${senderName || 'anggota'}"?`)) {
+                return;
+            }
+
+            try {
+                await deleteDoc(doc(db, BANNED_COLLECTION, String(targetClientId)));
+                showNotif('success', `✅ Ban perangkat "${senderName || 'anggota'}" telah dibuka (unban berhasil).`);
+            } catch (error) {
+                console.error("Error unbanning client: ", error);
+                showNotif('error', "❌ Gagal membuka ban. Cek aturan (Rules) Firestore kamu.");
+            }
+        }
+
+        window.banClientDevice = banClientDevice;
+        window.unbanClientDevice = unbanClientDevice;
 
         function showNotif(type, text) {
             notifAlert.className = type === 'error'
@@ -643,22 +790,31 @@
                     : "";
 
                 const safeNameJs = JSON.stringify(String(data.name || ""));
+                const safeClientIdJs = JSON.stringify(String(data.clientId || ""));
                 const ownClient = isMessageFromCurrentClient(data);
+                const isSenderBanned = Boolean(data.clientId) && bannedClients.some((b) => String(b.clientId || b.id) === String(data.clientId));
                 const deleteBtnLabel = ownClient ? "Hapus (perangkat ini)" : "Hapus";
                 const deleteBtnClass = ownClient
                     ? "text-xs font-semibold text-amber-300 hover:text-amber-200 transition"
                     : "text-xs font-semibold text-red-400 hover:text-red-300 transition";
+                const banActionBtnHtml = (!ownClient && data.clientId)
+                    ? (isSenderBanned
+                        ? `<button type="button" onclick='unbanClientDevice(${safeClientIdJs}, ${safeNameJs})' class="text-xs font-semibold text-apokalipto-yellow hover:underline transition">Unban</button>`
+                        : `<button type="button" onclick='banClientDevice(${safeClientIdJs}, ${safeNameJs})' class="text-xs font-semibold text-rose-400 hover:text-rose-300 transition">Ban</button>`)
+                    : "";
 
                 const card = document.createElement('div');
                 card.className = "bg-black/40 border border-apokalipto-border p-4 rounded-xl";
                 card.innerHTML = `
-                    <div class="flex justify-between items-center gap-2 mb-1">
+                    <div class="flex justify-between items-center gap-2 mb-1 flex-wrap">
                         <div class="flex items-center gap-2">
                             <span class="font-bold text-apokalipto-yellow text-sm">${escapeHtml(data.name)}</span>
                             ${ownClient ? '<span class="text-[10px] px-2 py-0.5 rounded-full bg-apokalipto-yellow/15 text-apokalipto-yellow font-semibold">Perangkat/device Ini</span>' : ''}
+                            ${isSenderBanned ? '<span class="text-[10px] px-2 py-0.5 rounded-full bg-red-950 text-red-300 border border-red-800 font-semibold">Diblokir</span>' : ''}
                         </div>
                         <div class="flex items-center gap-3">
                             <span class="text-xs text-gray-500">${timeString}</span>
+                            ${banActionBtnHtml}
                             <button type="button" onclick='deleteMessage(${safeIdJs}, ${safeNameJs})' class="${deleteBtnClass}">${deleteBtnLabel}</button>
                         </div>
                     </div>
@@ -691,6 +847,12 @@
 
         form.addEventListener('submit', async (e) => {
             e.preventDefault();
+
+            if (isCurrentClientBanned()) {
+                showNotif('error', "🚫 Perangkat ini telah diblokir dari pengiriman pesan.");
+                syncBanFormState();
+                return;
+            }
 
             const nama = document.getElementById('namaPengirim').value.trim();
             const token = document.getElementById('tokenAkses').value.trim();
@@ -744,6 +906,18 @@
         }, (error) => {
             console.error("Gagal memuat pesan: ", error);
             listPesan.innerHTML = '<div class="text-center py-6 text-red-400 text-sm">Gagal memuat pesan. Cek aturan (Rules) Firestore.</div>';
+        });
+
+        onSnapshot(collection(db, BANNED_COLLECTION), (snapshot) => {
+            bannedClients = snapshot.docs.map((docSnap) => ({
+                id: docSnap.id,
+                ...docSnap.data()
+            }));
+            syncBanFormState();
+            renderBanPanel();
+            renderMessages();
+        }, (error) => {
+            console.error("Gagal memuat daftar ban: ", error);
         });
 
         renderGallery('day1');
