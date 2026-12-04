@@ -164,6 +164,35 @@
         </div>
     </section>
 
+    <!-- MODAL EDIT PESAN (BATAS 10 MENIT) -->
+    <div id="editMessageModal" class="fixed inset-0 z-50 bg-black/85 backdrop-blur-sm hidden flex items-center justify-center p-4">
+        <div class="bg-apokalipto-card border border-apokalipto-border rounded-3xl max-w-lg w-full p-6 shadow-2xl">
+            <div class="flex items-start justify-between gap-3 mb-3">
+                <div>
+                    <h4 class="text-lg font-extrabold text-white">Edit Pesan</h4>
+                    <p class="text-xs text-gray-400 mt-0.5">Maksimal edit 10 menit sejak pesan dikirim.</p>
+                </div>
+                <button type="button" id="btnCloseEditModal" class="text-gray-400 hover:text-white text-xl font-bold px-2">&times;</button>
+            </div>
+
+            <form id="editMessageForm" class="space-y-4">
+                <div>
+                    <label class="block text-xs font-bold uppercase tracking-wider text-gray-400 mb-2">Isi Pesan</label>
+                    <textarea id="editMessageTextarea" rows="4" required class="w-full bg-black border border-apokalipto-border rounded-xl px-4 py-3 text-sm text-white focus:outline-none focus:border-apokalipto-yellow transition"></textarea>
+                </div>
+
+                <div class="flex justify-end gap-3">
+                    <button type="button" id="btnCancelEditModal" class="px-4 py-2.5 rounded-xl text-xs font-bold bg-black border border-apokalipto-border text-gray-300 hover:text-white transition">
+                        Batal
+                    </button>
+                    <button type="submit" id="btnSaveEditMessage" class="px-5 py-2.5 rounded-xl text-xs font-bold bg-apokalipto-yellow hover:bg-apokalipto-yellowHover text-black transition">
+                        Simpan Perubahan
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
     <!-- MODAL ADMIN: PILIH CHAT DARI PERANGKAT YANG AKAN DI-BAN -->
     <div id="banSelectModal" class="fixed inset-0 z-50 bg-black/85 backdrop-blur-sm hidden flex items-center justify-center p-4">
         <div class="bg-apokalipto-card border border-apokalipto-border rounded-3xl max-w-lg w-full p-6 shadow-2xl">
@@ -215,10 +244,10 @@
         <p>&copy; 2026 Kelompok Apokalipto • SYC 2026. All rights reserved.</p>
     </footer>
 
-    <!-- SATU SCRIPT UTUH: GALERI + LIGHTBOX + ZOOM FOTO PESAN + FIREBASE FIRESTORE + FOTO + SEARCH + DELETE BY DEVICE/SESSION/ADMIN + DEVICE BAN & SELECTIVE CHAT DELETE + PERFORMA + ZONA WAKTU -->
+    <!-- SATU SCRIPT UTUH: GALERI + LIGHTBOX + ZOOM FOTO PESAN + FIREBASE FIRESTORE + FOTO + SEARCH + EDIT 10 MENIT + DELETE BY DEVICE/SESSION/ADMIN + DEVICE BAN & SELECTIVE CHAT DELETE + PERFORMA + ZONA WAKTU -->
     <script type="module">
         import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
-        import { getFirestore, collection, addDoc, deleteDoc, doc, setDoc, query, orderBy, onSnapshot, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
+        import { getFirestore, collection, addDoc, updateDoc, deleteDoc, doc, setDoc, query, orderBy, onSnapshot, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
 
         // ================= FIREBASE =================
         const firebaseConfig = {
@@ -239,6 +268,7 @@
         const CLIENT_ID_STORAGE_KEY = "apokalipto_client_id_v1";
         const SESSION_ID_STORAGE_KEY = "apokalipto_session_id_v1";
         const BANNED_COLLECTION = "apokalipto_banned_clients";
+        const EDIT_WINDOW_MS = 10 * 60 * 1000;
         const MAX_INPUT_PHOTO_SIZE = 10 * 1024 * 1024;
         const MAX_COMPRESSED_CHARS = 700000;
         const INITIAL_MESSAGE_LIMIT = 20;
@@ -377,6 +407,14 @@
             return sameClient || sameSession;
         }
 
+        function canEditMessageWithinWindow(messageData) {
+            if (!messageData || !messageData.createdAt || typeof messageData.createdAt.toDate !== 'function') {
+                return true;
+            }
+            const createdMs = messageData.createdAt.toDate().getTime();
+            return (Date.now() - createdMs) <= EDIT_WINDOW_MS;
+        }
+
         // ================= GALERI & LIGHTBOX =================
         function renderGallery(category) {
             const container = document.getElementById('gallery-container');
@@ -487,7 +525,7 @@
             }
         });
 
-        // ================= PAPAN PESAN + FOTO + SEARCH + DELETE BY DEVICE/SESSION/ADMIN + DEVICE BAN & SELECTIVE CHAT DELETE + PERFORMA =================
+        // ================= PAPAN PESAN + FOTO + SEARCH + EDIT 10 MENIT + DELETE BY DEVICE/SESSION/ADMIN + DEVICE BAN & SELECTIVE CHAT DELETE + PERFORMA =================
         const form = document.getElementById('pesanForm');
         const notifAlert = document.getElementById('notifAlert');
         const listPesan = document.getElementById('listPesan');
@@ -504,6 +542,13 @@
         const banPanel = document.getElementById('banPanel');
         const bannedListContainer = document.getElementById('bannedListContainer');
 
+        const editMessageModal = document.getElementById('editMessageModal');
+        const editMessageForm = document.getElementById('editMessageForm');
+        const editMessageTextarea = document.getElementById('editMessageTextarea');
+        const btnCloseEditModal = document.getElementById('btnCloseEditModal');
+        const btnCancelEditModal = document.getElementById('btnCancelEditModal');
+        const btnSaveEditMessage = document.getElementById('btnSaveEditMessage');
+
         const banSelectModal = document.getElementById('banSelectModal');
         const banModalSubtitle = document.getElementById('banModalSubtitle');
         const deviceChatCheckboxList = document.getElementById('deviceChatCheckboxList');
@@ -519,8 +564,85 @@
         let bannedClients = [];
         let banPanelUnlocked = false;
         let pendingBanTarget = null;
+        let editingMessageId = null;
         let visibleLimit = INITIAL_MESSAGE_LIMIT;
         let searchDebounceTimer = null;
+
+        function closeEditModal() {
+            editingMessageId = null;
+            editMessageTextarea.value = "";
+            editMessageModal.classList.add('hidden');
+        }
+
+        function openEditModal(messageId) {
+            const target = allMessages.find((m) => String(m.id) === String(messageId));
+            if (!target) return;
+
+            if (!isMessageFromCurrentClient(target)) {
+                showNotif('error', "❌ Kamu hanya bisa mengedit pesan yang dikirim dari perangkat/sesi ini.");
+                return;
+            }
+
+            if (!canEditMessageWithinWindow(target)) {
+                showNotif('error', "⏳ Batas waktu edit 10 menit untuk pesan ini sudah berakhir.");
+                renderMessages();
+                return;
+            }
+
+            editingMessageId = String(target.id);
+            editMessageTextarea.value = target.message || "";
+            editMessageModal.classList.remove('hidden');
+            editMessageTextarea.focus();
+        }
+
+        window.openEditModal = openEditModal;
+
+        btnCloseEditModal.addEventListener('click', closeEditModal);
+        btnCancelEditModal.addEventListener('click', closeEditModal);
+        editMessageModal.addEventListener('click', (e) => {
+            if (e.target === editMessageModal) closeEditModal();
+        });
+
+        editMessageForm.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            if (!editingMessageId) return;
+
+            const target = allMessages.find((m) => String(m.id) === String(editingMessageId));
+            if (!target || !isMessageFromCurrentClient(target)) {
+                showNotif('error', "❌ Pesan tidak ditemukan atau bukan milik perangkat ini.");
+                closeEditModal();
+                return;
+            }
+
+            if (!canEditMessageWithinWindow(target)) {
+                showNotif('error', "⏳ Batas waktu edit 10 menit sudah habis.");
+                closeEditModal();
+                renderMessages();
+                return;
+            }
+
+            const updatedText = editMessageTextarea.value.trim();
+            if (!updatedText) {
+                showNotif('error', "❌ Isi pesan tidak boleh kosong.");
+                return;
+            }
+
+            btnSaveEditMessage.disabled = true;
+            try {
+                await updateDoc(doc(db, "apokalipto_messages", editingMessageId), {
+                    message: updatedText,
+                    isEdited: true,
+                    editedAt: serverTimestamp()
+                });
+                closeEditModal();
+                showNotif('success', "✏️ Pesan berhasil diperbarui.");
+            } catch (error) {
+                console.error("Error updating message: ", error);
+                showNotif('error', "❌ Gagal mengedit pesan. Cek aturan (Rules) Firestore kamu.");
+            } finally {
+                btnSaveEditMessage.disabled = false;
+            }
+        });
 
         function isCurrentClientBanned() {
             return bannedClients.some((b) => String(b.clientId || b.id) === String(currentClientId));
@@ -914,6 +1036,13 @@
                 const safeNameJs = JSON.stringify(String(data.name || ""));
                 const safeClientIdJs = JSON.stringify(String(data.clientId || ""));
                 const ownClient = isMessageFromCurrentClient(data);
+                const canEditNow = ownClient && canEditMessageWithinWindow(data);
+                const editBtnHtml = canEditNow
+                    ? `<button type="button" onclick='openEditModal(${safeIdJs})' class="text-xs font-semibold text-apokalipto-yellow hover:underline transition">Edit</button>`
+                    : "";
+                const editedBadgeHtml = data.isEdited
+                    ? '<span class="text-[10px] italic text-gray-500">Diedit</span>'
+                    : "";
                 const deleteBtnLabel = ownClient ? "Hapus (perangkat ini)" : "Hapus";
                 const deleteBtnClass = ownClient
                     ? "text-xs font-semibold text-amber-300 hover:text-amber-200 transition"
@@ -929,9 +1058,11 @@
                         <div class="flex items-center gap-2">
                             <span class="font-bold text-apokalipto-yellow text-sm">${escapeHtml(data.name)}</span>
                             ${ownClient ? '<span class="text-[10px] px-2 py-0.5 rounded-full bg-apokalipto-yellow/15 text-apokalipto-yellow font-semibold">Perangkat/device Ini</span>' : ''}
+                            ${editedBadgeHtml}
                         </div>
                         <div class="flex items-center gap-3">
                             <span class="text-xs text-gray-500">${timeString}</span>
+                            ${editBtnHtml}
                             ${banActionBtnHtml}
                             <button type="button" onclick='deleteMessage(${safeIdJs}, ${safeNameJs})' class="${deleteBtnClass}">${deleteBtnLabel}</button>
                         </div>
