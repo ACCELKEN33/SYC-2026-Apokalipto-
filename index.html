@@ -164,7 +164,7 @@
         <p>&copy; 2026 Kelompok Apokalipto • SYC 2026. All rights reserved.</p>
     </footer>
 
-    <!-- SATU SCRIPT UTUH: GALERI + LIGHTBOX + ZOOM FOTO PESAN + FIREBASE FIRESTORE + FOTO + SEARCH + DELETE + PERFORMA + ZONA WAKTU -->
+    <!-- SATU SCRIPT UTUH: GALERI + LIGHTBOX + ZOOM FOTO PESAN + FIREBASE FIRESTORE + FOTO + SEARCH + DELETE BY DEVICE/SESSION/ADMIN + PERFORMA + ZONA WAKTU -->
     <script type="module">
         import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
         import { getFirestore, collection, addDoc, deleteDoc, doc, query, orderBy, onSnapshot, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
@@ -185,6 +185,8 @@
 
         const TOKEN_VALID = "APOKALIPTO2026";
         const ADMIN_DELETE_KEY = "KENNETH_ADMIN_2026";
+        const CLIENT_ID_STORAGE_KEY = "apokalipto_client_id_v1";
+        const SESSION_ID_STORAGE_KEY = "apokalipto_session_id_v1";
         const MAX_INPUT_PHOTO_SIZE = 10 * 1024 * 1024;
         const MAX_COMPRESSED_CHARS = 700000;
         const INITIAL_MESSAGE_LIMIT = 20;
@@ -256,6 +258,71 @@
             const parts = new Intl.DateTimeFormat('id-ID', { timeZoneName: 'short' }).formatToParts(new Date());
             const tzPart = parts.find(p => p.type === 'timeZoneName');
             return tzPart ? tzPart.value : "WIB";
+        }
+
+        function generateRandomId(prefix) {
+            const randomPart = (typeof crypto !== "undefined" && typeof crypto.randomUUID === "function")
+                ? crypto.randomUUID().replace(/-/g, "")
+                : `${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 12)}`;
+            return `${prefix}_${randomPart}`;
+        }
+
+        function readCookie(name) {
+            try {
+                const match = document.cookie.match(new RegExp(`(?:^|; )${name}=([^;]*)`));
+                return match ? decodeURIComponent(match[1]) : "";
+            } catch (_) {
+                return "";
+            }
+        }
+
+        function writeCookie(name, value, days = 365) {
+            try {
+                const maxAge = days * 24 * 60 * 60;
+                document.cookie = `${name}=${encodeURIComponent(value)}; max-age=${maxAge}; path=/; SameSite=Lax`;
+            } catch (_) {}
+        }
+
+        function getOrCreateClientId() {
+            let lsId = "";
+            let ckId = "";
+            try {
+                lsId = localStorage.getItem(CLIENT_ID_STORAGE_KEY) || "";
+            } catch (_) {}
+            ckId = readCookie(CLIENT_ID_STORAGE_KEY);
+
+            const validId = [lsId, ckId].find((v) => v && v.startsWith("cli_")) || generateRandomId("cli");
+
+            try {
+                localStorage.setItem(CLIENT_ID_STORAGE_KEY, validId);
+            } catch (_) {}
+            writeCookie(CLIENT_ID_STORAGE_KEY, validId);
+
+            return validId;
+        }
+
+        function getOrCreateSessionId() {
+            let ssId = "";
+            try {
+                ssId = sessionStorage.getItem(SESSION_ID_STORAGE_KEY) || "";
+                if (!ssId || !ssId.startsWith("ses_")) {
+                    ssId = generateRandomId("ses");
+                    sessionStorage.setItem(SESSION_ID_STORAGE_KEY, ssId);
+                }
+            } catch (_) {
+                ssId = generateRandomId("ses");
+            }
+            return ssId;
+        }
+
+        const currentClientId = getOrCreateClientId();
+        const currentSessionId = getOrCreateSessionId();
+
+        function isMessageFromCurrentClient(messageData) {
+            if (!messageData) return false;
+            const sameClient = Boolean(messageData.clientId) && String(messageData.clientId) === String(currentClientId);
+            const sameSession = Boolean(messageData.sessionId) && String(messageData.sessionId) === String(currentSessionId);
+            return sameClient || sameSession;
         }
 
         // ================= GALERI & LIGHTBOX =================
@@ -368,7 +435,7 @@
             }
         });
 
-        // ================= PAPAN PESAN + FOTO + SEARCH + DELETE + PERFORMA =================
+        // ================= PAPAN PESAN + FOTO + SEARCH + DELETE BY DEVICE/SESSION/ADMIN + PERFORMA =================
         const form = document.getElementById('pesanForm');
         const notifAlert = document.getElementById('notifAlert');
         const listPesan = document.getElementById('listPesan');
@@ -483,19 +550,27 @@
         }
 
         async function deleteMessage(id, senderName) {
-            const inputAdminKey = prompt(`Khusus Admin: masukkan kode admin untuk menghapus pesan dari "${senderName || 'anggota'}":`);
-            if (inputAdminKey === null) return;
+            const target = allMessages.find((m) => String(m.id) === String(id));
+            const ownClient = isMessageFromCurrentClient(target);
 
-            if (inputAdminKey.trim() !== ADMIN_DELETE_KEY) {
-                showNotif('error', "❌ Akses ditolak! Hanya admin yang bisa menghapus pesan.");
-                return;
+            if (!ownClient) {
+                const inputAdminKey = prompt(`Khusus Admin: masukkan kode admin untuk menghapus pesan dari "${senderName || 'anggota'}":`);
+                if (inputAdminKey === null) return;
+
+                if (inputAdminKey.trim() !== ADMIN_DELETE_KEY) {
+                    showNotif('error', "❌ Akses ditolak! Pesan cuma bisa dihapus langsung dari HP/browser pengirimnya atau pakai kode admin.");
+                    return;
+                }
             }
 
-            if (!confirm("Yakin mau menghapus pesan ini secara permanen?")) return;
+            const confirmText = ownClient
+                ? "Yakin mau menghapus pesan yang kamu kirim dari perangkat ini?"
+                : "Yakin mau menghapus pesan ini secara permanen?";
+            if (!confirm(confirmText)) return;
 
             try {
                 await deleteDoc(doc(db, "apokalipto_messages", id));
-                showNotif('success', "🗑️ Pesan berhasil dihapus oleh admin.");
+                showNotif('success', ownClient ? "🗑️ Pesanmu berhasil dihapus." : "🗑️ Pesan berhasil dihapus oleh admin.");
             } catch (error) {
                 console.error("Error deleting document: ", error);
                 showNotif('error', "❌ Gagal menghapus pesan. Cek aturan (Rules) Firestore kamu.");
@@ -568,15 +643,23 @@
                     : "";
 
                 const safeNameJs = JSON.stringify(String(data.name || ""));
+                const ownClient = isMessageFromCurrentClient(data);
+                const deleteBtnLabel = ownClient ? "Hapus (perangkat ini)" : "Hapus";
+                const deleteBtnClass = ownClient
+                    ? "text-xs font-semibold text-amber-300 hover:text-amber-200 transition"
+                    : "text-xs font-semibold text-red-400 hover:text-red-300 transition";
 
                 const card = document.createElement('div');
                 card.className = "bg-black/40 border border-apokalipto-border p-4 rounded-xl";
                 card.innerHTML = `
                     <div class="flex justify-between items-center gap-2 mb-1">
-                        <span class="font-bold text-apokalipto-yellow text-sm">${escapeHtml(data.name)}</span>
+                        <div class="flex items-center gap-2">
+                            <span class="font-bold text-apokalipto-yellow text-sm">${escapeHtml(data.name)}</span>
+                            ${ownClient ? '<span class="text-[10px] px-2 py-0.5 rounded-full bg-apokalipto-yellow/15 text-apokalipto-yellow font-semibold">HP Ini</span>' : ''}
+                        </div>
                         <div class="flex items-center gap-3">
                             <span class="text-xs text-gray-500">${timeString}</span>
-                            <button type="button" onclick='deleteMessage(${safeIdJs}, ${safeNameJs})' class="text-xs font-semibold text-red-400 hover:text-red-300 transition">Hapus</button>
+                            <button type="button" onclick='deleteMessage(${safeIdJs}, ${safeNameJs})' class="${deleteBtnClass}">${deleteBtnLabel}</button>
                         </div>
                     </div>
                     <p class="text-gray-300 text-sm whitespace-pre-line">${escapeHtml(data.message)}</p>
@@ -632,6 +715,8 @@
                     name: nama,
                     message: pesan,
                     photoData,
+                    clientId: currentClientId,
+                    sessionId: currentSessionId,
                     senderTz: getUserTimeZoneLabel(),
                     createdAt: serverTimestamp()
                 });
