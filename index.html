@@ -38,9 +38,11 @@
                 <div class="w-4 h-4 bg-apokalipto-yellow rounded-sm animate-pulse"></div>
                 <h1 class="text-lg md:text-xl font-extrabold tracking-wider text-white">APOKALIPTO <span class="text-apokalipto-yellow">SYC 2026</span></h1>
             </div>
-            <nav class="hidden md:flex space-x-6 text-sm font-medium text-gray-300">
+            <nav class="hidden md:flex items-center space-x-6 text-sm font-medium text-gray-300">
                 <a href="#galeri" class="hover:text-apokalipto-yellow transition">Galeri Day</a>
+                <button type="button" onclick="openSaranModal()" class="hover:text-apokalipto-yellow transition cursor-pointer">Saran</button>
                 <a href="#pesan" class="hover:text-apokalipto-yellow transition">Papan Pesan</a>
+                <button type="button" onclick="openAdminPanelModal()" class="px-3 py-1.5 rounded-lg bg-apokalipto-card hover:bg-apokalipto-border border border-apokalipto-border text-apokalipto-yellow font-semibold transition cursor-pointer">Panel Admin</button>
             </nav>
         </div>
     </header>
@@ -60,9 +62,11 @@
             <p class="text-gray-400 text-sm md:text-base max-w-2xl mx-auto mb-8">
                 Dokumentasi perjalanan lengkap dari Day 1 sampai Day 4, momen berharga, dan catatan khusus kelompok Apokalipto.
             </p>
-            <div class="flex justify-center gap-4">
+            <div class="flex flex-wrap justify-center gap-4">
                 <a href="#galeri" class="px-6 py-3 font-bold text-black bg-apokalipto-yellow hover:bg-apokalipto-yellowHover transition rounded-xl shadow-lg shadow-apokalipto-yellow/10">Jelajahi Galeri Day</a>
+                <button type="button" onclick="openSaranModal()" class="px-6 py-3 font-bold text-white bg-apokalipto-card hover:bg-apokalipto-border border border-apokalipto-border transition rounded-xl cursor-pointer">Saran Website</button>
                 <a href="#pesan" class="px-6 py-3 font-bold text-white bg-apokalipto-card hover:bg-apokalipto-border border border-apokalipto-border transition rounded-xl">Buka Papan Pesan</a>
+                <button type="button" onclick="openAdminPanelModal()" class="px-6 py-3 font-bold text-apokalipto-yellow bg-apokalipto-card hover:bg-apokalipto-border border border-apokalipto-border transition rounded-xl cursor-pointer">Panel Admin</button>
             </div>
         </div>
     </section>
@@ -145,24 +149,97 @@
                 <div id="listPesan" class="space-y-4">
                     <div class="text-center py-6 text-gray-500 text-sm">Memuat pesan dari server...</div>
                 </div>
-
-                <!-- Panel Admin Ban / Unban Perangkat -->
-                <div class="mt-8 pt-6 border-t border-apokalipto-border/70">
-                    <div class="flex items-center justify-between gap-2">
-                        <span class="text-xs text-gray-500">Moderasi Perangkat (<span id="bannedCount">0</span> perangkat)</span>
-                        <button type="button" id="btnToggleBanPanel" class="text-xs font-semibold text-gray-400 hover:text-apokalipto-yellow transition">
-                            Kelola Daftar Ban (Admin)
-                        </button>
-                    </div>
-                    <div id="banPanel" class="hidden mt-4 bg-black/50 border border-apokalipto-border rounded-2xl p-4">
-                        <div id="bannedListContainer" class="space-y-2 text-xs text-gray-400">
-                            Belum ada perangkat dalam daftar.
-                        </div>
-                    </div>
-                </div>
             </div>
         </div>
     </section>
+
+    <!-- POP-UP MODAL SARAN WEBSITE (ANGGOTA) -->
+    <div id="saranModal" class="fixed inset-0 z-50 bg-black/85 backdrop-blur-sm hidden flex items-center justify-center p-4">
+        <div class="bg-apokalipto-card border border-apokalipto-border rounded-3xl max-w-lg w-full p-6 shadow-2xl max-h-[90vh] overflow-y-auto">
+            <div class="flex items-start justify-between gap-3 mb-4">
+                <div>
+                    <span class="text-[11px] font-bold text-apokalipto-yellow uppercase tracking-widest">Ide &amp; Masukan</span>
+                    <h4 class="text-lg font-extrabold text-white mt-0.5">Saran Website</h4>
+                    <p class="text-xs text-gray-400 mt-0.5">Punya ide fitur, foto tambahan, atau masukan buat website ini?</p>
+                </div>
+                <button type="button" id="btnCloseSaranModal" class="text-gray-400 hover:text-white text-xl font-bold px-2">&times;</button>
+            </div>
+
+            <form id="saranForm" class="space-y-4">
+                <div>
+                    <label class="block text-xs font-bold uppercase tracking-wider text-gray-400 mb-1.5">Nama Anggota</label>
+                    <input type="text" id="namaPenyarannya" required placeholder="Contoh: Nama kamu..." class="w-full bg-black border border-apokalipto-border rounded-xl px-4 py-2.5 text-sm text-white focus:outline-none focus:border-apokalipto-yellow transition">
+                </div>
+
+                <div>
+                    <label class="block text-xs font-bold uppercase tracking-wider text-gray-400 mb-1.5">Token / Kode Rahasia Kelompok</label>
+                    <input type="password" id="tokenSaran" required placeholder="Masukkan token rahasia..." class="w-full bg-black border border-apokalipto-border rounded-xl px-4 py-2.5 text-sm text-white focus:outline-none focus:border-apokalipto-yellow transition">
+                </div>
+
+                <div>
+                    <label class="block text-xs font-bold uppercase tracking-wider text-gray-400 mb-1.5">Isi Saran</label>
+                    <textarea id="isiSaran" rows="3" required placeholder="Tulis saran untuk website ini..." class="w-full bg-black border border-apokalipto-border rounded-xl px-4 py-2.5 text-sm text-white focus:outline-none focus:border-apokalipto-yellow transition"></textarea>
+                </div>
+
+                <button type="submit" id="btnKirimSaran" class="w-full py-3 font-bold text-sm text-black bg-apokalipto-yellow hover:bg-apokalipto-yellowHover transition rounded-xl shadow-lg shadow-apokalipto-yellow/10 disabled:opacity-60 disabled:cursor-not-allowed">
+                    Kirim Saran
+                </button>
+            </form>
+
+            <div id="saranAlert" class="hidden mt-3 p-3 rounded-xl text-xs font-medium"></div>
+        </div>
+    </div>
+
+    <!-- POP-UP MODAL PANEL ADMIN (BAN PERANGKAT, HAPUS CHAT, SARAN & MASUKAN) -->
+    <div id="adminPanelModal" class="fixed inset-0 z-50 bg-black/85 backdrop-blur-sm hidden flex items-center justify-center p-4">
+        <div class="bg-apokalipto-card border border-apokalipto-border rounded-3xl max-w-2xl w-full p-6 shadow-2xl max-h-[90vh] overflow-y-auto">
+            <div class="flex items-start justify-between gap-3 mb-4">
+                <div>
+                    <span class="text-[11px] font-bold text-apokalipto-yellow uppercase tracking-widest">Moderasi &amp; Pengaturan</span>
+                    <h4 class="text-lg font-extrabold text-white mt-0.5">Panel Admin Apokalipto</h4>
+                    <p class="text-xs text-gray-400 mt-0.5">Kelola daftar ban perangkat, hapus chat, serta tinjau saran &amp; masukan.</p>
+                </div>
+                <button type="button" id="btnCloseAdminPanelModal" class="text-gray-400 hover:text-white text-xl font-bold px-2">&times;</button>
+            </div>
+
+            <!-- Navigasi Tab Panel Admin -->
+            <div class="grid grid-cols-3 gap-2 mb-5 bg-black/60 p-1.5 rounded-2xl border border-apokalipto-border">
+                <button type="button" id="adminTabBan" onclick="switchAdminTab('ban')" class="py-2 px-3 rounded-xl text-xs font-bold bg-apokalipto-yellow text-black transition cursor-pointer">
+                    Ban Perangkat (<span id="adminBanCount">0</span>)
+                </button>
+                <button type="button" id="adminTabChat" onclick="switchAdminTab('chat')" class="py-2 px-3 rounded-xl text-xs font-bold text-gray-300 hover:text-white transition cursor-pointer">
+                    Hapus Chat (<span id="adminChatCount">0</span>)
+                </button>
+                <button type="button" id="adminTabSaran" onclick="switchAdminTab('saran')" class="py-2 px-3 rounded-xl text-xs font-bold text-gray-300 hover:text-white transition cursor-pointer">
+                    Saran &amp; Masukan (<span id="adminSaranCount">0</span>)
+                </button>
+            </div>
+
+            <div id="adminModalAlert" class="hidden mb-4 p-3 rounded-xl text-xs font-medium"></div>
+
+            <!-- Konten Tab 1: Ban Perangkat -->
+            <div id="adminContentBan" class="space-y-3">
+                <div id="adminBannedList" class="space-y-2 max-h-80 overflow-y-auto pr-1">
+                    <div class="text-center py-5 text-gray-500 text-xs">Belum ada perangkat dalam daftar ban.</div>
+                </div>
+            </div>
+
+            <!-- Konten Tab 2: Hapus Chat -->
+            <div id="adminContentChat" class="hidden space-y-3">
+                <input type="text" id="adminSearchChat" placeholder="Cari nama atau isi chat untuk dihapus..." class="w-full bg-black border border-apokalipto-border rounded-xl px-4 py-2.5 text-xs text-white placeholder-gray-500 focus:outline-none focus:border-apokalipto-yellow transition">
+                <div id="adminChatList" class="space-y-2 max-h-80 overflow-y-auto pr-1">
+                    <div class="text-center py-5 text-gray-500 text-xs">Memuat daftar chat...</div>
+                </div>
+            </div>
+
+            <!-- Konten Tab 3: Saran & Masukan -->
+            <div id="adminContentSaran" class="hidden space-y-3">
+                <div id="adminSaranList" class="space-y-2.5 max-h-80 overflow-y-auto pr-1">
+                    <div class="text-center py-5 text-gray-500 text-xs">Memuat saran &amp; masukan...</div>
+                </div>
+            </div>
+        </div>
+    </div>
 
     <!-- MODAL EDIT PESAN (BATAS 10 MENIT) -->
     <div id="editMessageModal" class="fixed inset-0 z-50 bg-black/85 backdrop-blur-sm hidden flex items-center justify-center p-4">
@@ -244,7 +321,7 @@
         <p>&copy; 2026 Kelompok Apokalipto • SYC 2026. All rights reserved.</p>
     </footer>
 
-    <!-- SATU SCRIPT UTUH: GALERI + LIGHTBOX + ZOOM FOTO PESAN + FIREBASE FIRESTORE + FOTO + SEARCH + EDIT 10 MENIT + DELETE BY DEVICE/SESSION/ADMIN + DEVICE BAN & SELECTIVE CHAT DELETE + PERFORMA + ZONA WAKTU -->
+    <!-- SATU SCRIPT UTUH -->
     <script type="module">
         import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
         import { getFirestore, collection, addDoc, updateDoc, deleteDoc, doc, setDoc, query, orderBy, onSnapshot, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
@@ -268,6 +345,7 @@
         const CLIENT_ID_STORAGE_KEY = "apokalipto_client_id_v1";
         const SESSION_ID_STORAGE_KEY = "apokalipto_session_id_v1";
         const BANNED_COLLECTION = "apokalipto_banned_clients";
+        const SUGGESTIONS_COLLECTION = "apokalipto_suggestions";
         const EDIT_WINDOW_MS = 10 * 60 * 1000;
         const MAX_INPUT_PHOTO_SIZE = 10 * 1024 * 1024;
         const MAX_COMPRESSED_CHARS = 700000;
@@ -340,6 +418,31 @@
             const parts = new Intl.DateTimeFormat('id-ID', { timeZoneName: 'short' }).formatToParts(new Date());
             const tzPart = parts.find(p => p.type === 'timeZoneName');
             return tzPart ? tzPart.value : "WIB";
+        }
+
+        function formatFirestoreTime(data) {
+            if (!data || !data.createdAt || typeof data.createdAt.toDate !== 'function') {
+                return "Baru saja";
+            }
+            const date = data.createdAt.toDate();
+            const tzLabel = data.senderTz || getUserTimeZoneLabel();
+            const tzMap = {
+                WIB: "Asia/Jakarta",
+                WITA: "Asia/Makassar",
+                WIT: "Asia/Jayapura"
+            };
+
+            const formatOptions = {
+                day: '2-digit',
+                month: 'short',
+                hour: '2-digit',
+                minute: '2-digit'
+            };
+            if (tzMap[tzLabel]) {
+                formatOptions.timeZone = tzMap[tzLabel];
+            }
+
+            return `${date.toLocaleString('id-ID', formatOptions)} ${tzLabel}`;
         }
 
         function generateRandomId(prefix) {
@@ -525,7 +628,135 @@
             }
         });
 
-        // ================= PAPAN PESAN + FOTO + SEARCH + EDIT 10 MENIT + DELETE BY DEVICE/SESSION/ADMIN + DEVICE BAN & SELECTIVE CHAT DELETE + PERFORMA =================
+        // ================= SARAN WEBSITE (ANGGOTA POP-UP + DATA KE PANEL ADMIN) =================
+        const saranModal = document.getElementById('saranModal');
+        const btnCloseSaranModal = document.getElementById('btnCloseSaranModal');
+        const saranForm = document.getElementById('saranForm');
+        const saranAlert = document.getElementById('saranAlert');
+        const btnKirimSaran = document.getElementById('btnKirimSaran');
+        const adminSaranList = document.getElementById('adminSaranList');
+        const adminSaranCount = document.getElementById('adminSaranCount');
+        let allSuggestions = [];
+
+        function openSaranModal() {
+            saranModal.classList.remove('hidden');
+        }
+
+        function closeSaranModal() {
+            saranModal.classList.add('hidden');
+        }
+
+        window.openSaranModal = openSaranModal;
+        window.closeSaranModal = closeSaranModal;
+
+        btnCloseSaranModal.addEventListener('click', closeSaranModal);
+        saranModal.addEventListener('click', (e) => {
+            if (e.target === saranModal) closeSaranModal();
+        });
+
+        function showSaranNotif(type, text) {
+            saranAlert.className = type === 'error'
+                ? "mt-3 p-3 rounded-xl text-xs font-medium bg-red-950/80 border border-red-800 text-red-300"
+                : "mt-3 p-3 rounded-xl text-xs font-medium bg-green-950/80 border border-green-800 text-green-300";
+            saranAlert.innerText = text;
+            saranAlert.classList.remove('hidden');
+            setTimeout(() => saranAlert.classList.add('hidden'), 4500);
+        }
+
+        async function deleteSuggestionByAdmin(id, senderName) {
+            if (!confirm(`Hapus saran dari "${senderName || 'anggota'}"?`)) return;
+
+            try {
+                await deleteDoc(doc(db, SUGGESTIONS_COLLECTION, id));
+                showAdminAlert('success', "🗑️ Saran berhasil dihapus.");
+            } catch (error) {
+                console.error("Error deleting suggestion: ", error);
+                showAdminAlert('error', "❌ Gagal menghapus saran. Cek aturan (Rules) Firestore kamu.");
+            }
+        }
+
+        window.deleteSuggestionByAdmin = deleteSuggestionByAdmin;
+
+        function renderAdminSuggestions() {
+            adminSaranCount.innerText = String(allSuggestions.length);
+
+            if (allSuggestions.length === 0) {
+                adminSaranList.innerHTML = '<div class="text-center py-5 text-gray-500 text-xs">Belum ada saran &amp; masukan masuk.</div>';
+                return;
+            }
+
+            adminSaranList.innerHTML = allSuggestions.map((data) => {
+                const safeIdJs = JSON.stringify(String(data.id));
+                const safeNameJs = JSON.stringify(String(data.name || ""));
+                return `
+                    <div class="bg-black/60 border border-apokalipto-border/80 p-3.5 rounded-xl">
+                        <div class="flex justify-between items-center gap-2 mb-1 flex-wrap">
+                            <span class="font-bold text-apokalipto-yellow text-xs">${escapeHtml(data.name)}</span>
+                            <div class="flex items-center gap-3">
+                                <span class="text-[11px] text-gray-500">${formatFirestoreTime(data)}</span>
+                                <button type="button" onclick='deleteSuggestionByAdmin(${safeIdJs}, ${safeNameJs})' class="text-xs font-semibold text-red-400 hover:text-red-300 transition cursor-pointer">Hapus</button>
+                            </div>
+                        </div>
+                        <p class="text-gray-300 text-xs whitespace-pre-line">${escapeHtml(data.suggestion)}</p>
+                    </div>
+                `;
+            }).join("");
+        }
+
+        saranForm.addEventListener('submit', async (e) => {
+            e.preventDefault();
+
+            if (typeof isCurrentClientBanned === 'function' && isCurrentClientBanned()) {
+                showSaranNotif('error', "🚫 Perangkat ini telah diblokir.");
+                return;
+            }
+
+            const nama = document.getElementById('namaPenyarannya').value.trim();
+            const token = document.getElementById('tokenSaran').value.trim();
+            const saran = document.getElementById('isiSaran').value.trim();
+
+            if (token !== TOKEN_VALID) {
+                showSaranNotif('error', "❌ Token salah! Khusus anggota kelompok Apokalipto aja.");
+                return;
+            }
+
+            btnKirimSaran.disabled = true;
+            const originalText = btnKirimSaran.innerText;
+            btnKirimSaran.innerText = "Mengirim saran...";
+
+            try {
+                await addDoc(collection(db, SUGGESTIONS_COLLECTION), {
+                    name: nama,
+                    suggestion: saran,
+                    clientId: currentClientId,
+                    sessionId: currentSessionId,
+                    senderTz: getUserTimeZoneLabel(),
+                    createdAt: serverTimestamp()
+                });
+                saranForm.reset();
+                showSaranNotif('success', "✅ Makasih! Saranmu sudah terkirim ke Panel Admin.");
+            } catch (error) {
+                console.error("Error submitting suggestion: ", error);
+                showSaranNotif('error', "❌ Gagal mengirim saran. Cek aturan (Rules) Firestore kamu.");
+            } finally {
+                btnKirimSaran.disabled = false;
+                btnKirimSaran.innerText = originalText;
+            }
+        });
+
+        const saranQuery = query(collection(db, SUGGESTIONS_COLLECTION), orderBy("createdAt", "desc"));
+        onSnapshot(saranQuery, (snapshot) => {
+            allSuggestions = snapshot.docs.map((docSnap) => ({
+                id: docSnap.id,
+                ...docSnap.data()
+            }));
+            renderAdminSuggestions();
+        }, (error) => {
+            console.error("Gagal memuat saran: ", error);
+            adminSaranList.innerHTML = '<div class="text-center py-5 text-red-400 text-xs">Gagal memuat saran. Cek aturan (Rules) Firestore.</div>';
+        });
+
+        // ================= PAPAN PESAN + PANEL ADMIN POP-UP =================
         const form = document.getElementById('pesanForm');
         const notifAlert = document.getElementById('notifAlert');
         const listPesan = document.getElementById('listPesan');
@@ -537,10 +768,21 @@
         const btnHapusFoto = document.getElementById('btnHapusFoto');
         const searchNamaInput = document.getElementById('searchNama');
         const banBanner = document.getElementById('banBanner');
-        const bannedCountEl = document.getElementById('bannedCount');
-        const btnToggleBanPanel = document.getElementById('btnToggleBanPanel');
-        const banPanel = document.getElementById('banPanel');
-        const bannedListContainer = document.getElementById('bannedListContainer');
+
+        const adminPanelModal = document.getElementById('adminPanelModal');
+        const btnCloseAdminPanelModal = document.getElementById('btnCloseAdminPanelModal');
+        const adminModalAlert = document.getElementById('adminModalAlert');
+        const adminTabBan = document.getElementById('adminTabBan');
+        const adminTabChat = document.getElementById('adminTabChat');
+        const adminTabSaran = document.getElementById('adminTabSaran');
+        const adminContentBan = document.getElementById('adminContentBan');
+        const adminContentChat = document.getElementById('adminContentChat');
+        const adminContentSaran = document.getElementById('adminContentSaran');
+        const adminBanCount = document.getElementById('adminBanCount');
+        const adminChatCount = document.getElementById('adminChatCount');
+        const adminBannedList = document.getElementById('adminBannedList');
+        const adminChatList = document.getElementById('adminChatList');
+        const adminSearchChat = document.getElementById('adminSearchChat');
 
         const editMessageModal = document.getElementById('editMessageModal');
         const editMessageForm = document.getElementById('editMessageForm');
@@ -562,11 +804,146 @@
         let previewObjectUrl = null;
         let allMessages = [];
         let bannedClients = [];
-        let banPanelUnlocked = false;
+        let adminUnlocked = false;
+        let activeAdminTab = 'ban';
         let pendingBanTarget = null;
         let editingMessageId = null;
         let visibleLimit = INITIAL_MESSAGE_LIMIT;
         let searchDebounceTimer = null;
+
+        function showAdminAlert(type, text) {
+            adminModalAlert.className = type === 'error'
+                ? "mb-4 p-3 rounded-xl text-xs font-medium bg-red-950/80 border border-red-800 text-red-300"
+                : "mb-4 p-3 rounded-xl text-xs font-medium bg-green-950/80 border border-green-800 text-green-300";
+            adminModalAlert.innerText = text;
+            adminModalAlert.classList.remove('hidden');
+            setTimeout(() => adminModalAlert.classList.add('hidden'), 4000);
+        }
+
+        function switchAdminTab(tabName) {
+            activeAdminTab = tabName;
+
+            const tabMap = [
+                { key: 'ban', btn: adminTabBan, content: adminContentBan },
+                { key: 'chat', btn: adminTabChat, content: adminContentChat },
+                { key: 'saran', btn: adminTabSaran, content: adminContentSaran }
+            ];
+
+            tabMap.forEach(({ key, btn, content }) => {
+                const isActive = key === tabName;
+                btn.className = isActive
+                    ? "py-2 px-3 rounded-xl text-xs font-bold bg-apokalipto-yellow text-black transition cursor-pointer"
+                    : "py-2 px-3 rounded-xl text-xs font-bold text-gray-300 hover:text-white transition cursor-pointer";
+                content.classList.toggle('hidden', !isActive);
+            });
+
+            renderAdminPanelContents();
+        }
+
+        window.switchAdminTab = switchAdminTab;
+
+        function openAdminPanelModal(initialTab = 'ban') {
+            if (!adminUnlocked) {
+                const key = prompt("Khusus Admin: masukkan kode admin untuk membuka Panel Admin:");
+                if (key === null) return;
+                if (key.trim() !== ADMIN_DELETE_KEY) {
+                    showNotif('error', "❌ Kode admin salah!");
+                    return;
+                }
+                adminUnlocked = true;
+            }
+            adminPanelModal.classList.remove('hidden');
+            switchAdminTab(initialTab);
+        }
+
+        function closeAdminPanelModal() {
+            adminPanelModal.classList.add('hidden');
+        }
+
+        window.openAdminPanelModal = openAdminPanelModal;
+        window.closeAdminPanelModal = closeAdminPanelModal;
+
+        btnCloseAdminPanelModal.addEventListener('click', closeAdminPanelModal);
+        adminPanelModal.addEventListener('click', (e) => {
+            if (e.target === adminPanelModal) closeAdminPanelModal();
+        });
+
+        function renderAdminBannedList() {
+            adminBanCount.innerText = String(bannedClients.length);
+            if (!adminUnlocked) return;
+
+            if (bannedClients.length === 0) {
+                adminBannedList.innerHTML = '<div class="text-center py-5 text-gray-500 text-xs">Belum ada perangkat yang masuk daftar ban.</div>';
+                return;
+            }
+
+            adminBannedList.innerHTML = bannedClients.map((item) => {
+                const cid = String(item.clientId || item.id);
+                const labelName = escapeHtml(item.lastSenderName || "Perangkat");
+                const shortId = escapeHtml(cid.slice(0, 14));
+                const deviceMsgCount = allMessages.filter((m) => String(m.clientId || "") === cid).length;
+                const safeCidJs = JSON.stringify(cid);
+                const safeNameJs = JSON.stringify(String(item.lastSenderName || ""));
+                return `
+                    <div class="flex items-center justify-between gap-2 bg-black/60 border border-apokalipto-border/80 px-3.5 py-2.5 rounded-xl text-xs">
+                        <div class="truncate">
+                            <span class="font-bold text-white">${labelName}</span>
+                            <span class="text-gray-500 ml-1.5">(${shortId}... • ${deviceMsgCount} chat)</span>
+                        </div>
+                        <button type="button" onclick='unbanClientDevice(${safeCidJs}, ${safeNameJs})' class="px-3 py-1 rounded-lg text-xs font-bold bg-apokalipto-yellow text-black hover:bg-apokalipto-yellowHover transition shrink-0 cursor-pointer">
+                            Unban
+                        </button>
+                    </div>
+                `;
+            }).join("");
+        }
+
+        function renderAdminChatList() {
+            adminChatCount.innerText = String(allMessages.length);
+            if (!adminUnlocked) return;
+
+            const keyword = (adminSearchChat.value || "").trim().toLowerCase();
+            const list = keyword
+                ? allMessages.filter((m) =>
+                    (m.name || "").toLowerCase().includes(keyword) ||
+                    (m.message || "").toLowerCase().includes(keyword)
+                )
+                : allMessages;
+
+            if (list.length === 0) {
+                adminChatList.innerHTML = '<div class="text-center py-5 text-gray-500 text-xs">Tidak ada chat yang cocok.</div>';
+                return;
+            }
+
+            adminChatList.innerHTML = list.map((msg) => {
+                const safeIdJs = JSON.stringify(String(msg.id));
+                const safeNameJs = JSON.stringify(String(msg.name || ""));
+                const previewText = escapeHtml((msg.message || "").trim() || (msg.photoData ? "[Foto saja]" : "-"));
+                return `
+                    <div class="flex items-start justify-between gap-3 bg-black/60 border border-apokalipto-border/80 p-3 rounded-xl text-xs">
+                        <div class="min-w-0 flex-1">
+                            <div class="flex items-center gap-2 flex-wrap">
+                                <span class="font-bold text-apokalipto-yellow">${escapeHtml(msg.name || "Anggota")}</span>
+                                <span class="text-[11px] text-gray-500">${formatFirestoreTime(msg)}</span>
+                                ${msg.photoData ? '<span class="text-[10px] text-gray-400">• Ada foto</span>' : ''}
+                            </div>
+                            <p class="text-gray-300 mt-1 line-clamp-2 whitespace-pre-line">${previewText}</p>
+                        </div>
+                        <button type="button" onclick='deleteMessage(${safeIdJs}, ${safeNameJs})' class="px-3 py-1.5 rounded-lg text-xs font-bold bg-red-950/90 hover:bg-red-800 border border-red-700 text-red-200 transition shrink-0 cursor-pointer">
+                            Hapus
+                        </button>
+                    </div>
+                `;
+            }).join("");
+        }
+
+        function renderAdminPanelContents() {
+            renderAdminBannedList();
+            renderAdminChatList();
+            renderAdminSuggestions();
+        }
+
+        adminSearchChat.addEventListener('input', renderAdminChatList);
 
         function closeEditModal() {
             editingMessageId = null;
@@ -655,54 +1032,15 @@
             inputs.forEach((el) => {
                 el.disabled = banned;
             });
+            const saranInputs = saranForm.querySelectorAll('input, textarea, button');
+            saranInputs.forEach((el) => {
+                el.disabled = banned;
+            });
             if (!banned) {
                 btnKirim.disabled = false;
+                btnKirimSaran.disabled = false;
             }
         }
-
-        function renderBanPanel() {
-            bannedCountEl.innerText = String(bannedClients.length);
-            if (!banPanelUnlocked) return;
-
-            if (bannedClients.length === 0) {
-                bannedListContainer.innerHTML = '<div class="text-gray-500">Belum ada perangkat yang masuk daftar ban.</div>';
-                return;
-            }
-
-            bannedListContainer.innerHTML = bannedClients.map((item) => {
-                const cid = String(item.clientId || item.id);
-                const labelName = escapeHtml(item.lastSenderName || "Perangkat");
-                const shortId = escapeHtml(cid.slice(0, 14));
-                const deviceMsgCount = allMessages.filter((m) => String(m.clientId || "") === cid).length;
-                const safeCidJs = JSON.stringify(cid);
-                const safeNameJs = JSON.stringify(String(item.lastSenderName || ""));
-                return `
-                    <div class="flex items-center justify-between gap-2 bg-black/60 border border-apokalipto-border/80 px-3 py-2 rounded-xl">
-                        <div class="truncate">
-                            <span class="font-semibold text-gray-200">${labelName}</span>
-                            <span class="text-gray-500 ml-1.5">(${shortId}... • ${deviceMsgCount} chat)</span>
-                        </div>
-                        <button type="button" onclick='unbanClientDevice(${safeCidJs}, ${safeNameJs})' class="text-xs font-semibold text-apokalipto-yellow hover:underline shrink-0">
-                            Unban
-                        </button>
-                    </div>
-                `;
-            }).join("");
-        }
-
-        btnToggleBanPanel.addEventListener('click', () => {
-            if (!banPanelUnlocked) {
-                const key = prompt("Khusus Admin: masukkan kode admin untuk melihat & mengelola daftar perangkat ter-ban:");
-                if (key === null) return;
-                if (key.trim() !== ADMIN_DELETE_KEY) {
-                    showNotif('error', "❌ Kode admin salah!");
-                    return;
-                }
-                banPanelUnlocked = true;
-            }
-            banPanel.classList.toggle('hidden');
-            renderBanPanel();
-        });
 
         function closeBanSelectModal() {
             pendingBanTarget = null;
@@ -738,12 +1076,14 @@
                 return;
             }
 
-            const inputAdminKey = prompt(`Khusus Admin: masukkan kode admin untuk BAN perangkat pengirim "${senderName || 'anggota'}":`);
-            if (inputAdminKey === null) return;
-
-            if (inputAdminKey.trim() !== ADMIN_DELETE_KEY) {
-                showNotif('error', "❌ Akses ditolak! Kode admin salah.");
-                return;
+            if (!adminUnlocked) {
+                const inputAdminKey = prompt(`Khusus Admin: masukkan kode admin untuk BAN perangkat pengirim "${senderName || 'anggota'}":`);
+                if (inputAdminKey === null) return;
+                if (inputAdminKey.trim() !== ADMIN_DELETE_KEY) {
+                    showNotif('error', "❌ Akses ditolak! Kode admin salah.");
+                    return;
+                }
+                adminUnlocked = true;
             }
 
             const deviceMessages = allMessages.filter((m) => String(m.clientId || "") === String(targetClientId));
@@ -820,24 +1160,16 @@
 
         async function unbanClientDevice(targetClientId, senderName) {
             if (!targetClientId) return;
-            const inputAdminKey = prompt(`Khusus Admin: masukkan kode admin untuk UNBAN perangkat "${senderName || targetClientId}":`);
-            if (inputAdminKey === null) return;
-
-            if (inputAdminKey.trim() !== ADMIN_DELETE_KEY) {
-                showNotif('error', "❌ Akses ditolak! Kode admin salah.");
-                return;
-            }
-
             if (!confirm(`Yakin mau membuka blokir (UNBAN) perangkat dari "${senderName || 'anggota'}"?`)) {
                 return;
             }
 
             try {
                 await deleteDoc(doc(db, BANNED_COLLECTION, String(targetClientId)));
-                showNotif('success', `✅ Ban perangkat "${senderName || 'anggota'}" telah dibuka.`);
+                showAdminAlert('success', `✅ Ban perangkat "${senderName || 'anggota'}" telah dibuka.`);
             } catch (error) {
                 console.error("Error unbanning client: ", error);
-                showNotif('error', "❌ Gagal membuka ban. Cek aturan (Rules) Firestore kamu.");
+                showAdminAlert('error', "❌ Gagal membuka ban. Cek aturan (Rules) Firestore kamu.");
             }
         }
 
@@ -944,7 +1276,7 @@
             const target = allMessages.find((m) => String(m.id) === String(id));
             const ownClient = isMessageFromCurrentClient(target);
 
-            if (!ownClient) {
+            if (!ownClient && !adminUnlocked) {
                 const inputAdminKey = prompt(`Khusus Admin: masukkan kode admin untuk menghapus pesan dari "${senderName || 'anggota'}":`);
                 if (inputAdminKey === null) return;
 
@@ -952,6 +1284,7 @@
                     showNotif('error', "❌ Akses ditolak! Pesan cuma bisa dihapus langsung dari HP/browser pengirimnya atau pakai kode admin.");
                     return;
                 }
+                adminUnlocked = true;
             }
 
             const confirmText = ownClient
@@ -962,6 +1295,7 @@
             try {
                 await deleteDoc(doc(db, "apokalipto_messages", id));
                 showNotif('success', ownClient ? "🗑️ Pesanmu berhasil dihapus." : "🗑️ Pesan berhasil dihapus oleh admin.");
+                if (adminUnlocked) showAdminAlert('success', "🗑️ Chat berhasil dihapus.");
             } catch (error) {
                 console.error("Error deleting document: ", error);
                 showNotif('error', "❌ Gagal menghapus pesan. Cek aturan (Rules) Firestore kamu.");
@@ -997,29 +1331,7 @@
             const itemsToRender = isSearching ? filtered : filtered.slice(0, visibleLimit);
 
             itemsToRender.forEach((data) => {
-                let timeString = "Baru saja";
-                if (data.createdAt && typeof data.createdAt.toDate === 'function') {
-                    const date = data.createdAt.toDate();
-                    const tzLabel = data.senderTz || getUserTimeZoneLabel();
-                    const tzMap = {
-                        WIB: "Asia/Jakarta",
-                        WITA: "Asia/Makassar",
-                        WIT: "Asia/Jayapura"
-                    };
-
-                    const formatOptions = {
-                        day: '2-digit',
-                        month: 'short',
-                        hour: '2-digit',
-                        minute: '2-digit'
-                    };
-                    if (tzMap[tzLabel]) {
-                        formatOptions.timeZone = tzMap[tzLabel];
-                    }
-
-                    timeString = `${date.toLocaleString('id-ID', formatOptions)} ${tzLabel}`;
-                }
-
+                const timeString = formatFirestoreTime(data);
                 const safeIdJs = JSON.stringify(String(data.id));
                 const safePhoto = sanitizeImageSrc(data.photoData || data.mediaUrl);
                 const photoHtml = safePhoto
@@ -1152,7 +1464,8 @@
                 ...docSnap.data()
             }));
             renderMessages();
-            renderBanPanel();
+            renderAdminChatList();
+            renderAdminBannedList();
         }, (error) => {
             console.error("Gagal memuat pesan: ", error);
             listPesan.innerHTML = '<div class="text-center py-6 text-red-400 text-sm">Gagal memuat pesan. Cek aturan (Rules) Firestore.</div>';
@@ -1164,7 +1477,7 @@
                 ...docSnap.data()
             }));
             syncBanFormState();
-            renderBanPanel();
+            renderAdminBannedList();
             renderMessages();
         }, (error) => {
             console.error("Gagal memuat daftar ban: ", error);
