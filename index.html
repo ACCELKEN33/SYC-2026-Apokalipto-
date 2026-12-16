@@ -38,12 +38,15 @@
                 <div class="w-4 h-4 bg-apokalipto-yellow rounded-sm animate-pulse"></div>
                 <h1 class="text-lg md:text-xl font-extrabold tracking-wider text-white">APOKALIPTO <span class="text-apokalipto-yellow">SYC 2026</span></h1>
             </div>
-            <nav class="hidden md:flex items-center space-x-6 text-sm font-medium text-gray-300">
-                <a href="#galeri" class="hover:text-apokalipto-yellow transition">Galeri Day</a>
-                <button type="button" onclick="openSaranModal()" class="hover:text-apokalipto-yellow transition cursor-pointer">Saran</button>
-                <a href="#pesan" class="hover:text-apokalipto-yellow transition">Papan Pesan</a>
-                <button type="button" onclick="openAdminPanelModal()" class="px-3 py-1.5 rounded-lg bg-apokalipto-card hover:bg-apokalipto-border border border-apokalipto-border text-apokalipto-yellow font-semibold transition cursor-pointer">Panel Admin</button>
-            </nav>
+            <div class="flex items-center space-x-2">
+                <button type="button" onclick="openAdminPanelModal()" class="md:hidden px-3 py-1.5 rounded-lg bg-apokalipto-card hover:bg-apokalipto-border border border-apokalipto-border text-apokalipto-yellow text-xs font-bold transition cursor-pointer">Panel Admin</button>
+                <nav class="hidden md:flex items-center space-x-6 text-sm font-medium text-gray-300">
+                    <a href="#galeri" class="hover:text-apokalipto-yellow transition">Galeri Day</a>
+                    <button type="button" onclick="openSaranModal()" class="hover:text-apokalipto-yellow transition cursor-pointer">Saran</button>
+                    <a href="#pesan" class="hover:text-apokalipto-yellow transition">Papan Pesan</a>
+                    <button type="button" onclick="openAdminPanelModal()" class="px-3 py-1.5 rounded-lg bg-apokalipto-card hover:bg-apokalipto-border border border-apokalipto-border text-apokalipto-yellow font-semibold transition cursor-pointer">Panel Admin</button>
+                </nav>
+            </div>
         </div>
     </header>
 
@@ -190,52 +193,111 @@
         </div>
     </div>
 
-    <!-- POP-UP MODAL PANEL ADMIN (BAN PERANGKAT, HAPUS CHAT, SARAN & MASUKAN) -->
+    <!-- POP-UP MODAL PANEL ADMIN (MODERASI PESAN, PERANGKAT DIBLOKIR, TAMBAH GALERI DAY, SARAN MASUK) -->
     <div id="adminPanelModal" class="fixed inset-0 z-50 bg-black/85 backdrop-blur-sm hidden flex items-center justify-center p-4">
         <div class="bg-apokalipto-card border border-apokalipto-border rounded-3xl max-w-2xl w-full p-6 shadow-2xl max-h-[90vh] overflow-y-auto">
             <div class="flex items-start justify-between gap-3 mb-4">
                 <div>
-                    <span class="text-[11px] font-bold text-apokalipto-yellow uppercase tracking-widest">Moderasi &amp; Pengaturan</span>
+                    <span class="text-[11px] font-bold text-apokalipto-yellow uppercase tracking-widest">Moderasi Pesan, Ban Perangkat Spam, &amp; Kelola Galeri</span>
                     <h4 class="text-lg font-extrabold text-white mt-0.5">Panel Admin Apokalipto</h4>
-                    <p class="text-xs text-gray-400 mt-0.5">Kelola daftar ban perangkat, hapus chat, serta tinjau saran &amp; masukan.</p>
                 </div>
-                <button type="button" id="btnCloseAdminPanelModal" class="text-gray-400 hover:text-white text-xl font-bold px-2">&times;</button>
+                <div class="flex items-center gap-2 shrink-0">
+                    <button type="button" id="btnLockAdminPanel" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-rose-950/90 hover:bg-rose-900 border border-rose-700 text-rose-200 transition cursor-pointer">
+                        Kunci Panel
+                    </button>
+                    <button type="button" id="btnCloseAdminPanelModal" class="text-gray-400 hover:text-white text-xl font-bold px-2 cursor-pointer">&times;</button>
+                </div>
             </div>
 
             <!-- Navigasi Tab Panel Admin -->
-            <div class="grid grid-cols-3 gap-2 mb-5 bg-black/60 p-1.5 rounded-2xl border border-apokalipto-border">
-                <button type="button" id="adminTabBan" onclick="switchAdminTab('ban')" class="py-2 px-3 rounded-xl text-xs font-bold bg-apokalipto-yellow text-black transition cursor-pointer">
-                    Ban Perangkat (<span id="adminBanCount">0</span>)
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 mb-5 bg-black/60 p-1.5 rounded-2xl border border-apokalipto-border">
+                <button type="button" id="adminTabChat" onclick="switchAdminTab('chat')" class="py-2 px-2.5 rounded-xl text-xs font-bold bg-apokalipto-yellow text-black transition cursor-pointer">
+                    Moderasi Pesan (<span id="adminChatCount">0</span>)
                 </button>
-                <button type="button" id="adminTabChat" onclick="switchAdminTab('chat')" class="py-2 px-3 rounded-xl text-xs font-bold text-gray-300 hover:text-white transition cursor-pointer">
-                    Hapus Chat (<span id="adminChatCount">0</span>)
+                <button type="button" id="adminTabBan" onclick="switchAdminTab('ban')" class="py-2 px-2.5 rounded-xl text-xs font-bold text-gray-300 hover:text-white transition cursor-pointer">
+                    Perangkat Diblokir (<span id="adminBanCount">0</span>)
                 </button>
-                <button type="button" id="adminTabSaran" onclick="switchAdminTab('saran')" class="py-2 px-3 rounded-xl text-xs font-bold text-gray-300 hover:text-white transition cursor-pointer">
-                    Saran &amp; Masukan (<span id="adminSaranCount">0</span>)
+                <button type="button" id="adminTabGaleri" onclick="switchAdminTab('galeri')" class="py-2 px-2.5 rounded-xl text-xs font-bold text-gray-300 hover:text-white transition cursor-pointer">
+                    Tambah Galeri Day
+                </button>
+                <button type="button" id="adminTabSaran" onclick="switchAdminTab('saran')" class="py-2 px-2.5 rounded-xl text-xs font-bold text-gray-300 hover:text-white transition cursor-pointer">
+                    Saran Masuk (<span id="adminSaranCount">0</span>)
                 </button>
             </div>
 
             <div id="adminModalAlert" class="hidden mb-4 p-3 rounded-xl text-xs font-medium"></div>
 
-            <!-- Konten Tab 1: Ban Perangkat -->
-            <div id="adminContentBan" class="space-y-3">
-                <div id="adminBannedList" class="space-y-2 max-h-80 overflow-y-auto pr-1">
-                    <div class="text-center py-5 text-gray-500 text-xs">Belum ada perangkat dalam daftar ban.</div>
-                </div>
-            </div>
-
-            <!-- Konten Tab 2: Hapus Chat -->
-            <div id="adminContentChat" class="hidden space-y-3">
+            <!-- Konten Tab 1: Moderasi Pesan -->
+            <div id="adminContentChat" class="space-y-3">
                 <input type="text" id="adminSearchChat" placeholder="Cari nama atau isi chat untuk dihapus..." class="w-full bg-black border border-apokalipto-border rounded-xl px-4 py-2.5 text-xs text-white placeholder-gray-500 focus:outline-none focus:border-apokalipto-yellow transition">
                 <div id="adminChatList" class="space-y-2 max-h-80 overflow-y-auto pr-1">
                     <div class="text-center py-5 text-gray-500 text-xs">Memuat daftar chat...</div>
                 </div>
             </div>
 
-            <!-- Konten Tab 3: Saran & Masukan -->
+            <!-- Konten Tab 2: Perangkat Diblokir -->
+            <div id="adminContentBan" class="hidden space-y-3">
+                <div id="adminBannedList" class="space-y-2 max-h-80 overflow-y-auto pr-1">
+                    <div class="text-center py-5 text-gray-500 text-xs">Belum ada perangkat dalam daftar ban.</div>
+                </div>
+            </div>
+
+            <!-- Konten Tab 3: Tambah Galeri Day -->
+            <div id="adminContentGaleri" class="hidden space-y-5">
+                <form id="tambahGaleriForm" class="bg-black/50 border border-apokalipto-border rounded-2xl p-4 space-y-4">
+                    <h5 class="text-sm font-bold text-white">Tambah Foto atau Slot Coming Soon ke Galeri</h5>
+
+                    <div>
+                        <label class="block text-xs font-bold uppercase tracking-wider text-gray-400 mb-1.5">Pilih Hari Kegiatan</label>
+                        <select id="galeriHari" class="w-full bg-black border border-apokalipto-border rounded-xl px-4 py-2.5 text-xs text-white focus:outline-none focus:border-apokalipto-yellow transition">
+                            <option value="day1">Day 1</option>
+                            <option value="day2">Day 2</option>
+                            <option value="day3">Day 3</option>
+                            <option value="day4">Day 4</option>
+                        </select>
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-bold uppercase tracking-wider text-gray-400 mb-1.5">Judul Sesi / Kegiatan</label>
+                        <input type="text" id="galeriJudul" placeholder="Contoh: Day 1 - Opening &amp; KKR 1" class="w-full bg-black border border-apokalipto-border rounded-xl px-4 py-2.5 text-xs text-white placeholder-gray-500 focus:outline-none focus:border-apokalipto-yellow transition">
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-bold uppercase tracking-wider text-gray-400 mb-1.5">Deskripsi Singkat (Opsional)</label>
+                        <input type="text" id="galeriDeskripsi" placeholder="Keterangan singkat momen kegiatan (opsional)..." class="w-full bg-black border border-apokalipto-border rounded-xl px-4 py-2.5 text-xs text-white placeholder-gray-500 focus:outline-none focus:border-apokalipto-yellow transition">
+                    </div>
+
+                    <div class="flex items-center justify-between gap-3 bg-black/70 border border-apokalipto-border rounded-xl px-3.5 py-2.5">
+                        <div>
+                            <div class="text-xs font-bold text-apokalipto-yellow">Mode Coming Soon (Foto Belum Ada)</div>
+                            <div class="text-[11px] text-gray-400">Bisa langsung simpan tanpa perlu mengisi kolom lain.</div>
+                        </div>
+                        <input type="checkbox" id="galeriComingSoon" class="w-4 h-4 accent-apokalipto-yellow cursor-pointer">
+                    </div>
+
+                    <div id="galeriMediaFields" class="space-y-2.5">
+                        <label class="block text-xs font-bold uppercase tracking-wider text-gray-400">Upload Foto atau URL Gambar</label>
+                        <input type="file" id="galeriFile" accept="image/*" class="w-full bg-black border border-apokalipto-border rounded-xl px-3.5 py-2 text-xs text-gray-300 file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-bold file:bg-apokalipto-yellow file:text-black hover:file:bg-apokalipto-yellowHover cursor-pointer focus:outline-none focus:border-apokalipto-yellow transition">
+                        <input type="url" id="galeriUrl" placeholder="Atau tempel URL gambar (https://...)" class="w-full bg-black border border-apokalipto-border rounded-xl px-4 py-2.5 text-xs text-white placeholder-gray-500 focus:outline-none focus:border-apokalipto-yellow transition">
+                    </div>
+
+                    <button type="submit" id="btnSimpanGaleri" class="w-full py-3 rounded-xl text-xs font-bold bg-apokalipto-yellow hover:bg-apokalipto-yellowHover text-black transition cursor-pointer disabled:opacity-60">
+                        Simpan ke Galeri Day
+                    </button>
+                </form>
+
+                <div>
+                    <h6 class="text-xs font-bold uppercase tracking-wider text-gray-400 mb-2.5">Item Galeri Tersimpan (Firestore):</h6>
+                    <div id="adminCustomGalleryList" class="space-y-2 max-h-56 overflow-y-auto pr-1">
+                        <div class="text-center py-4 text-gray-500 text-xs">Belum ada item galeri tersimpan.</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Konten Tab 4: Saran Masuk -->
             <div id="adminContentSaran" class="hidden space-y-3">
                 <div id="adminSaranList" class="space-y-2.5 max-h-80 overflow-y-auto pr-1">
-                    <div class="text-center py-5 text-gray-500 text-xs">Memuat saran &amp; masukan...</div>
+                    <div class="text-center py-5 text-gray-500 text-xs">Memuat saran masuk...</div>
                 </div>
             </div>
         </div>
@@ -341,47 +403,28 @@
         const db = getFirestore(app);
 
         const TOKEN_VALID = "APOKALIPTO2026";
-        const ADMIN_DELETE_KEY = "KENNETH_ADMIN_2026";
+        const ADMIN_DELETE_KEY = "SYCRECAP2026";
         const CLIENT_ID_STORAGE_KEY = "apokalipto_client_id_v1";
         const SESSION_ID_STORAGE_KEY = "apokalipto_session_id_v1";
         const BANNED_COLLECTION = "apokalipto_banned_clients";
         const SUGGESTIONS_COLLECTION = "apokalipto_suggestions";
+        const GALLERY_COLLECTION = "apokalipto_gallery";
         const EDIT_WINDOW_MS = 10 * 60 * 1000;
         const MAX_INPUT_PHOTO_SIZE = 10 * 1024 * 1024;
         const MAX_COMPRESSED_CHARS = 700000;
         const INITIAL_MESSAGE_LIMIT = 20;
         const LOAD_MORE_STEP = 20;
 
-        // ================= DATA GALERI =================
+        // ================= GALERI DEFAULT KOSONG (DIISI LEWAT PANEL ADMIN) =================
         const galleryData = {
-            day1: [
-                { url: "https://images.unsplash.com/photo-1517486808906-6ca8b3f04846?auto=format&fit=crop&q=80&w=800", title: "Day 1 - Group Bonding", desc: "Suasana awal tiba di lokasi SYC 2026." },
-                { url: "https://images.unsplash.com/photo-1529156069898-49953e39b3ac?auto=format&fit=crop&q=80&w=800", title: "Day 1 - Dinner", desc: "Briefing dan perkenalan anggota kelompok." },
-                { url: "https://images.unsplash.com/photo-1523240795612-9a054b0db644?auto=format&fit=crop&q=80&w=800", title: "Day 1 - Opening + KKR 1", desc: "Mulai menyusun yel-yel dan kekompakan." },
-                { url: "https://images.unsplash.com/photo-1511632765486-a01980e01a18?auto=format&fit=crop&q=80&w=800", title: "Day 1 - Alone With GOD", desc: "Kebaktian pembuka dan keakraban malam hari." }
-            ],
-            day2: [
-                { url: "https://images.unsplash.com/photo-1531482615713-2afd69097998?auto=format&fit=crop&q=80&w=800", title: "Day 2 - Breakfast", desc: "Pemanasan dan aktivitas fisik seru di pagi hari." },
-                { url: "https://images.unsplash.com/photo-1515187029135-18ee286d815b?auto=format&fit=crop&q=80&w=800", title: "Day 2 - Group Activity", desc: "Mendengarkan seminar dan sharing bersama." },
-                { url: "https://images.unsplash.com/photo-1492684223066-81342ee5ff30?auto=format&fit=crop&q=80&w=800", title: "Day 2 - Lunch", desc: "Kerja sama tim menyelesaikan rintangan." },
-                { url: "https://images.unsplash.com/photo-1516450360452-9312f5e86fc7?auto=format&fit=crop&q=80&w=800", title: "Day 2 - Dinner", desc: "Menikmati api unggun dan penampilan kelompok." },
-                { url: "https://images.unsplash.com/photo-1517048676732-d65bc937f952?auto=format&fit=crop&q=80&w=800", title: "Day 2 - Joygether", desc: "Sesi tambahan penutup malam yang seru di Day 2." }
-            ],
-            day3: [
-                { url: "https://images.unsplash.com/photo-1522071820081-009f0129c71c?auto=format&fit=crop&q=80&w=800", title: "Day 3 - Breakfast", desc: "Membedah materi dan sharing mendalam." },
-                { url: "https://images.unsplash.com/photo-1517048676732-d65bc937f952?auto=format&fit=crop&q=80&w=800", title: "Day 3 - Group Activity", desc: "Keseruan bertanding antar kelompok." },
-                { url: "https://images.unsplash.com/photo-1529156069898-49953e39b3ac?auto=format&fit=crop&q=80&w=800", title: "Day 3 - Lunch", desc: "Ngobrol santai dan mempererat kebersamaan." },
-                { url: "https://images.unsplash.com/photo-1511632765486-a01980e01a18?auto=format&fit=crop&q=80&w=800", title: "Day 3 - Dinner", desc: "Sesi ibadah malam yang penuh berkat." },
-                { url: "https://images.unsplash.com/photo-1531482615713-2afd69097998?auto=format&fit=crop&q=80&w=800", title: "Day 3 - NYC + Reconnect", desc: "Momen seru penutupan hari ketiga." }
-            ],
-            day4: [
-                { url: "https://images.unsplash.com/photo-1515187029135-18ee286d815b?auto=format&fit=crop&q=80&w=800", title: "Day 4 - Penutupan Pagi", desc: "Persiapan acara penutupan kelompok." },
-                { url: "https://images.unsplash.com/photo-1523240795612-9a054b0db644?auto=format&fit=crop&q=80&w=800", title: "Day 4 - Kesan Pesan", desc: "Menuliskan kesan dan pesan terakhir." },
-                { url: "https://images.unsplash.com/photo-1529156069898-49953e39b3ac?auto=format&fit=crop&q=80&w=800", title: "Day 4 - Foto Bersama", desc: "Dokumentasi lengkap formasi lengkap Apokalipto." },
-                { url: "https://images.unsplash.com/photo-1517486808906-6ca8b3f04846?auto=format&fit=crop&q=80&w=800", title: "Day 4 - Kepulangan", desc: "Sayonara dan kembali ke rumah masing-masing." }
-            ]
+            day1: [],
+            day2: [],
+            day3: [],
+            day4: []
         };
 
+        let customGalleryItems = [];
+        let activeGalleryList = [];
         let currentCategory = 'day1';
         let currentIndex = 0;
         let isMessageLightbox = false;
@@ -518,23 +561,99 @@
             return (Date.now() - createdMs) <= EDIT_WINDOW_MS;
         }
 
-        // ================= GALERI & LIGHTBOX =================
+        // ================= GALERI, COMING SOON & LIGHTBOX =================
+        function getCombinedGalleryForDay(category) {
+            const baseItems = galleryData[category] || [];
+            const extraItems = customGalleryItems
+                .filter((item) => item.day === category)
+                .map((item) => {
+                    const safeUrl = sanitizeImageSrc(item.url);
+                    const isComingSoon = Boolean(item.comingSoon) || !safeUrl;
+                    return {
+                        url: safeUrl,
+                        comingSoon: isComingSoon,
+                        title: item.title || (isComingSoon ? "Coming Soon" : ""),
+                        desc: (item.desc || "").trim()
+                    };
+                });
+            return [...baseItems, ...extraItems];
+        }
+
+        function renderComingSoonDayPlaceholder(container, category) {
+            const dayLabel = category.replace('day', 'Day ');
+            container.className = "max-w-xl mx-auto";
+            container.innerHTML = `
+                <div class="bg-apokalipto-card border border-dashed border-apokalipto-border rounded-3xl p-8 text-center shadow-xl">
+                    <span class="inline-block px-3 py-1 text-[11px] font-bold uppercase tracking-widest rounded-full bg-apokalipto-yellow/15 text-apokalipto-yellow mb-3">
+                        ${escapeHtml(dayLabel)}
+                    </span>
+                    <h4 class="text-xl font-extrabold text-white">Dokumentasi Coming Soon</h4>
+                    <p class="text-gray-400 text-sm mt-2">
+                        Foto untuk <strong class="text-gray-200">${escapeHtml(dayLabel)}</strong> belum diunggah. Foto akan muncul otomatis setelah ditambahkan lewat Panel Admin.
+                    </p>
+                    <div class="mt-6 flex flex-wrap justify-center gap-3">
+                        <button type="button" disabled class="px-5 py-2.5 rounded-xl text-xs font-bold bg-black/70 border border-apokalipto-border text-apokalipto-yellow cursor-not-allowed">
+                            ⏳ Coming Soon
+                        </button>
+                        <button type="button" onclick="openAdminPanelModal('galeri')" class="px-5 py-2.5 rounded-xl text-xs font-bold bg-apokalipto-yellow hover:bg-apokalipto-yellowHover text-black transition cursor-pointer">
+                            + Tambah Foto (Admin)
+                        </button>
+                    </div>
+                </div>
+            `;
+        }
+
         function renderGallery(category) {
             const container = document.getElementById('gallery-container');
             container.innerHTML = "";
+            activeGalleryList = getCombinedGalleryForDay(category);
 
-            galleryData[category].forEach((item, index) => {
+            if (activeGalleryList.length === 0) {
+                renderComingSoonDayPlaceholder(container, category);
+                return;
+            }
+
+            container.className = "grid grid-cols-1 sm:grid-cols-2 md:grid-cols-2 lg:grid-cols-4 gap-6";
+
+            activeGalleryList.forEach((item, index) => {
                 const card = document.createElement('div');
+                const descHtml = item.desc
+                    ? `<p class="text-gray-400 text-xs mt-1 ${item.comingSoon || !item.url ? 'line-clamp-2' : 'line-clamp-1'}">${escapeHtml(item.desc)}</p>`
+                    : "";
+
+                if (item.comingSoon || !item.url) {
+                    card.className = "group relative bg-apokalipto-card border border-dashed border-apokalipto-border rounded-2xl overflow-hidden shadow-md flex flex-col justify-between";
+                    card.innerHTML = `
+                        <div class="aspect-video bg-black/70 relative flex flex-col items-center justify-center p-4 text-center border-b border-apokalipto-border/60">
+                            <span class="px-3 py-1 rounded-full text-[11px] font-extrabold uppercase tracking-wider bg-apokalipto-yellow/15 text-apokalipto-yellow border border-apokalipto-yellow/30">
+                                Coming Soon
+                            </span>
+                        </div>
+                        <div class="p-4 flex-1 flex flex-col justify-between gap-3">
+                            <div>
+                                <span class="text-xs font-semibold text-apokalipto-yellow uppercase tracking-wider">${category.toUpperCase()}</span>
+                                <h4 class="font-bold text-white text-base mt-1">${escapeHtml(item.title)}</h4>
+                                ${descHtml}
+                            </div>
+                            <button type="button" disabled class="w-full py-2 px-3 rounded-xl text-xs font-bold bg-black/60 border border-apokalipto-border text-gray-400 cursor-not-allowed">
+                                Coming Soon
+                            </button>
+                        </div>
+                    `;
+                    container.appendChild(card);
+                    return;
+                }
+
                 card.className = "group relative bg-apokalipto-card border border-apokalipto-border rounded-2xl overflow-hidden shadow-md cursor-pointer hover:border-apokalipto-yellow transition";
                 card.onclick = () => openLightbox(category, index);
                 card.innerHTML = `
                     <div class="aspect-video bg-gray-900 relative overflow-hidden">
-                        <img src="${item.url}" alt="${escapeHtml(item.title)}" class="object-cover w-full h-full group-hover:scale-105 transition duration-500">
+                        <img src="${escapeHtml(item.url)}" alt="${escapeHtml(item.title)}" class="object-cover w-full h-full group-hover:scale-105 transition duration-500">
                     </div>
                     <div class="p-4">
                         <span class="text-xs font-semibold text-apokalipto-yellow uppercase tracking-wider">${category.toUpperCase()}</span>
                         <h4 class="font-bold text-white text-base mt-1">${escapeHtml(item.title)}</h4>
-                        <p class="text-gray-400 text-xs mt-1 line-clamp-1">${escapeHtml(item.desc)}</p>
+                        ${descHtml}
                     </div>
                 `;
                 container.appendChild(card);
@@ -561,17 +680,35 @@
             if (nextBtn) nextBtn.classList.toggle('hidden', !showNav);
         }
 
+        function findNextPhotoIndex(list, startIdx, step) {
+            if (!list || list.length === 0) return -1;
+            for (let offset = 1; offset <= list.length; offset++) {
+                const candidate = (startIdx + step * offset + list.length * 10) % list.length;
+                if (list[candidate] && !list[candidate].comingSoon && list[candidate].url) {
+                    return candidate;
+                }
+            }
+            return -1;
+        }
+
         function updateLightboxContent() {
             isMessageLightbox = false;
             setLightboxNavVisibility(true);
-            const item = galleryData[currentCategory][currentIndex];
+            const list = activeGalleryList.length > 0 ? activeGalleryList : getCombinedGalleryForDay(currentCategory);
+            const item = list[currentIndex];
+            if (!item || item.comingSoon || !item.url) return;
             document.getElementById('lightboxImg').src = item.url;
             document.getElementById('lightboxTitle').innerText = item.title;
-            document.getElementById('lightboxDesc').innerText = item.desc;
+            const descEl = document.getElementById('lightboxDesc');
+            descEl.innerText = item.desc || "";
+            descEl.classList.toggle('hidden', !item.desc);
         }
 
         function openLightbox(category, index) {
             currentCategory = category;
+            activeGalleryList = getCombinedGalleryForDay(category);
+            const item = activeGalleryList[index];
+            if (!item || item.comingSoon || !item.url) return;
             currentIndex = index;
             updateLightboxContent();
             document.getElementById('lightbox').classList.remove('hidden');
@@ -587,7 +724,9 @@
             setLightboxNavVisibility(false);
             document.getElementById('lightboxImg').src = safePhoto;
             document.getElementById('lightboxTitle').innerText = `Foto dari ${target.name || 'Anggota'}`;
-            document.getElementById('lightboxDesc').innerText = target.message || "";
+            const descEl = document.getElementById('lightboxDesc');
+            descEl.innerText = target.message || "";
+            descEl.classList.toggle('hidden', !target.message);
             document.getElementById('lightbox').classList.remove('hidden');
         }
 
@@ -602,15 +741,19 @@
 
         function nextPhoto() {
             if (isMessageLightbox) return;
-            const list = galleryData[currentCategory];
-            currentIndex = (currentIndex + 1) % list.length;
+            const list = activeGalleryList.length > 0 ? activeGalleryList : getCombinedGalleryForDay(currentCategory);
+            const nextIdx = findNextPhotoIndex(list, currentIndex, 1);
+            if (nextIdx === -1) return;
+            currentIndex = nextIdx;
             updateLightboxContent();
         }
 
         function prevPhoto() {
             if (isMessageLightbox) return;
-            const list = galleryData[currentCategory];
-            currentIndex = (currentIndex - 1 + list.length) % list.length;
+            const list = activeGalleryList.length > 0 ? activeGalleryList : getCombinedGalleryForDay(currentCategory);
+            const prevIdx = findNextPhotoIndex(list, currentIndex, -1);
+            if (prevIdx === -1) return;
+            currentIndex = prevIdx;
             updateLightboxContent();
         }
 
@@ -681,7 +824,7 @@
             adminSaranCount.innerText = String(allSuggestions.length);
 
             if (allSuggestions.length === 0) {
-                adminSaranList.innerHTML = '<div class="text-center py-5 text-gray-500 text-xs">Belum ada saran &amp; masukan masuk.</div>';
+                adminSaranList.innerHTML = '<div class="text-center py-5 text-gray-500 text-xs">Belum ada saran masuk.</div>';
                 return;
             }
 
@@ -756,7 +899,7 @@
             adminSaranList.innerHTML = '<div class="text-center py-5 text-red-400 text-xs">Gagal memuat saran. Cek aturan (Rules) Firestore.</div>';
         });
 
-        // ================= PAPAN PESAN + PANEL ADMIN POP-UP =================
+        // ================= PAPAN PESAN + PANEL ADMIN POP-UP + TAMBAH GALERI DAY =================
         const form = document.getElementById('pesanForm');
         const notifAlert = document.getElementById('notifAlert');
         const listPesan = document.getElementById('listPesan');
@@ -771,18 +914,32 @@
 
         const adminPanelModal = document.getElementById('adminPanelModal');
         const btnCloseAdminPanelModal = document.getElementById('btnCloseAdminPanelModal');
+        const btnLockAdminPanel = document.getElementById('btnLockAdminPanel');
         const adminModalAlert = document.getElementById('adminModalAlert');
-        const adminTabBan = document.getElementById('adminTabBan');
         const adminTabChat = document.getElementById('adminTabChat');
+        const adminTabBan = document.getElementById('adminTabBan');
+        const adminTabGaleri = document.getElementById('adminTabGaleri');
         const adminTabSaran = document.getElementById('adminTabSaran');
-        const adminContentBan = document.getElementById('adminContentBan');
         const adminContentChat = document.getElementById('adminContentChat');
+        const adminContentBan = document.getElementById('adminContentBan');
+        const adminContentGaleri = document.getElementById('adminContentGaleri');
         const adminContentSaran = document.getElementById('adminContentSaran');
         const adminBanCount = document.getElementById('adminBanCount');
         const adminChatCount = document.getElementById('adminChatCount');
         const adminBannedList = document.getElementById('adminBannedList');
         const adminChatList = document.getElementById('adminChatList');
         const adminSearchChat = document.getElementById('adminSearchChat');
+
+        const tambahGaleriForm = document.getElementById('tambahGaleriForm');
+        const galeriHari = document.getElementById('galeriHari');
+        const galeriJudul = document.getElementById('galeriJudul');
+        const galeriDeskripsi = document.getElementById('galeriDeskripsi');
+        const galeriComingSoon = document.getElementById('galeriComingSoon');
+        const galeriMediaFields = document.getElementById('galeriMediaFields');
+        const galeriFile = document.getElementById('galeriFile');
+        const galeriUrl = document.getElementById('galeriUrl');
+        const btnSimpanGaleri = document.getElementById('btnSimpanGaleri');
+        const adminCustomGalleryList = document.getElementById('adminCustomGalleryList');
 
         const editMessageModal = document.getElementById('editMessageModal');
         const editMessageForm = document.getElementById('editMessageForm');
@@ -805,11 +962,27 @@
         let allMessages = [];
         let bannedClients = [];
         let adminUnlocked = false;
-        let activeAdminTab = 'ban';
+        let activeAdminTab = 'chat';
         let pendingBanTarget = null;
         let editingMessageId = null;
         let visibleLimit = INITIAL_MESSAGE_LIMIT;
         let searchDebounceTimer = null;
+
+        function syncGalleryMediaInputs() {
+            const isComingSoon = galeriComingSoon.checked;
+            galeriJudul.required = !isComingSoon;
+            galeriDeskripsi.required = false;
+            galeriMediaFields.classList.toggle('opacity-50', isComingSoon);
+            galeriFile.disabled = isComingSoon;
+            galeriUrl.disabled = isComingSoon;
+            if (isComingSoon) {
+                galeriFile.value = "";
+                galeriUrl.value = "";
+            }
+        }
+
+        galeriComingSoon.addEventListener('change', syncGalleryMediaInputs);
+        syncGalleryMediaInputs();
 
         function showAdminAlert(type, text) {
             adminModalAlert.className = type === 'error'
@@ -824,16 +997,17 @@
             activeAdminTab = tabName;
 
             const tabMap = [
-                { key: 'ban', btn: adminTabBan, content: adminContentBan },
                 { key: 'chat', btn: adminTabChat, content: adminContentChat },
+                { key: 'ban', btn: adminTabBan, content: adminContentBan },
+                { key: 'galeri', btn: adminTabGaleri, content: adminContentGaleri },
                 { key: 'saran', btn: adminTabSaran, content: adminContentSaran }
             ];
 
             tabMap.forEach(({ key, btn, content }) => {
                 const isActive = key === tabName;
                 btn.className = isActive
-                    ? "py-2 px-3 rounded-xl text-xs font-bold bg-apokalipto-yellow text-black transition cursor-pointer"
-                    : "py-2 px-3 rounded-xl text-xs font-bold text-gray-300 hover:text-white transition cursor-pointer";
+                    ? "py-2 px-2.5 rounded-xl text-xs font-bold bg-apokalipto-yellow text-black transition cursor-pointer"
+                    : "py-2 px-2.5 rounded-xl text-xs font-bold text-gray-300 hover:text-white transition cursor-pointer";
                 content.classList.toggle('hidden', !isActive);
             });
 
@@ -842,12 +1016,12 @@
 
         window.switchAdminTab = switchAdminTab;
 
-        function openAdminPanelModal(initialTab = 'ban') {
+        function openAdminPanelModal(initialTab = 'chat') {
             if (!adminUnlocked) {
-                const key = prompt("Khusus Admin: masukkan kode admin untuk membuka Panel Admin:");
+                const key = prompt("Khusus Admin: masukkan PIN/kode admin untuk membuka Panel Admin:");
                 if (key === null) return;
                 if (key.trim() !== ADMIN_DELETE_KEY) {
-                    showNotif('error', "❌ Kode admin salah!");
+                    showNotif('error', "❌ PIN/kode admin salah!");
                     return;
                 }
                 adminUnlocked = true;
@@ -860,10 +1034,17 @@
             adminPanelModal.classList.add('hidden');
         }
 
+        function lockAdminPanel() {
+            adminUnlocked = false;
+            closeAdminPanelModal();
+            showNotif('success', "🔒 Panel Admin telah dikunci.");
+        }
+
         window.openAdminPanelModal = openAdminPanelModal;
         window.closeAdminPanelModal = closeAdminPanelModal;
 
         btnCloseAdminPanelModal.addEventListener('click', closeAdminPanelModal);
+        btnLockAdminPanel.addEventListener('click', lockAdminPanel);
         adminPanelModal.addEventListener('click', (e) => {
             if (e.target === adminPanelModal) closeAdminPanelModal();
         });
@@ -937,13 +1118,145 @@
             }).join("");
         }
 
+        async function deleteCustomGalleryItem(id, title) {
+            if (!confirm(`Hapus item galeri "${title || 'dokumentasi'}"?`)) return;
+            try {
+                await deleteDoc(doc(db, GALLERY_COLLECTION, id));
+                showAdminAlert('success', "🗑️ Item galeri berhasil dihapus.");
+            } catch (error) {
+                console.error("Error deleting custom gallery item: ", error);
+                showAdminAlert('error', "❌ Gagal menghapus item galeri. Cek aturan (Rules) Firestore kamu.");
+            }
+        }
+
+        window.deleteCustomGalleryItem = deleteCustomGalleryItem;
+
+        function renderAdminCustomGalleryList() {
+            if (!adminUnlocked) return;
+            if (customGalleryItems.length === 0) {
+                adminCustomGalleryList.innerHTML = '<div class="text-center py-4 text-gray-500 text-xs">Belum ada item galeri tersimpan.</div>';
+                return;
+            }
+
+            adminCustomGalleryList.innerHTML = customGalleryItems.map((item) => {
+                const safeIdJs = JSON.stringify(String(item.id));
+                const safeTitleJs = JSON.stringify(String(item.title || ""));
+                const safeThumb = sanitizeImageSrc(item.url);
+                const isComingSoon = Boolean(item.comingSoon) || !safeThumb;
+                const thumbHtml = isComingSoon
+                    ? `<div class="w-12 h-9 rounded-lg border border-dashed border-apokalipto-yellow/50 bg-black flex items-center justify-center text-[9px] font-bold text-apokalipto-yellow shrink-0">SOON</div>`
+                    : `<img src="${escapeHtml(safeThumb)}" alt="" class="w-12 h-9 object-cover rounded-lg border border-apokalipto-border shrink-0">`;
+
+                return `
+                    <div class="flex items-center justify-between gap-3 bg-black/60 border border-apokalipto-border/80 p-2.5 rounded-xl text-xs">
+                        <div class="flex items-center gap-2.5 min-w-0">
+                            ${thumbHtml}
+                            <div class="min-w-0">
+                                <div class="font-bold text-apokalipto-yellow uppercase text-[10px]">${escapeHtml(item.day || "")} ${isComingSoon ? "• COMING SOON" : ""}</div>
+                                <div class="font-bold text-white truncate">${escapeHtml(item.title || "")}</div>
+                            </div>
+                        </div>
+                        <button type="button" onclick='deleteCustomGalleryItem(${safeIdJs}, ${safeTitleJs})' class="px-3 py-1 rounded-lg text-xs font-bold bg-red-950/90 hover:bg-red-800 border border-red-700 text-red-200 transition shrink-0 cursor-pointer">
+                            Hapus
+                        </button>
+                    </div>
+                `;
+            }).join("");
+        }
+
         function renderAdminPanelContents() {
-            renderAdminBannedList();
             renderAdminChatList();
+            renderAdminBannedList();
+            renderAdminCustomGalleryList();
             renderAdminSuggestions();
         }
 
         adminSearchChat.addEventListener('input', renderAdminChatList);
+
+        tambahGaleriForm.addEventListener('submit', async (e) => {
+            e.preventDefault();
+
+            const day = galeriHari.value;
+            const comingSoon = galeriComingSoon.checked;
+            const title = galeriJudul.value.trim() || (comingSoon ? "Coming Soon" : "");
+            const desc = galeriDeskripsi.value.trim();
+            const rawUrl = galeriUrl.value.trim();
+            const file = galeriFile.files && galeriFile.files[0];
+
+            if (!comingSoon && !title) {
+                showAdminAlert('error', "❌ Judul sesi/kegiatan wajib diisi untuk foto galeri.");
+                return;
+            }
+
+            if (!comingSoon && !file && !rawUrl) {
+                showAdminAlert('error', "❌ Pilih file foto, tempel URL gambar, atau centang Mode Coming Soon.");
+                return;
+            }
+
+            btnSimpanGaleri.disabled = true;
+            const originalText = btnSimpanGaleri.innerText;
+            btnSimpanGaleri.innerText = "Menyimpan ke Galeri...";
+
+            try {
+                let finalUrl = "";
+
+                if (!comingSoon) {
+                    if (file) {
+                        if (!file.type.startsWith('image/')) {
+                            throw new Error("Pilih file foto valid (JPG, PNG, WEBP).");
+                        }
+                        if (file.size > MAX_INPUT_PHOTO_SIZE) {
+                            throw new Error("Ukuran foto maksimal 10 MB.");
+                        }
+                        finalUrl = await compressPhotoToBase64(file);
+                    } else {
+                        finalUrl = sanitizeImageSrc(rawUrl);
+                        if (!finalUrl || finalUrl.startsWith("data:")) {
+                            throw new Error("Masukkan URL gambar valid berawalan https:// atau http://.");
+                        }
+                    }
+                }
+
+                await addDoc(collection(db, GALLERY_COLLECTION), {
+                    day,
+                    title,
+                    desc,
+                    url: finalUrl,
+                    comingSoon,
+                    createdAt: serverTimestamp()
+                });
+
+                tambahGaleriForm.reset();
+                syncGalleryMediaInputs();
+                showAdminAlert(
+                    'success',
+                    comingSoon
+                        ? `⏳ Slot Coming Soon ditambahkan ke ${day.toUpperCase()}!`
+                        : `✅ Foto berhasil ditambahkan ke ${day.toUpperCase()}!`
+                );
+                if (currentCategory === day) {
+                    renderGallery(currentCategory);
+                }
+            } catch (error) {
+                console.error("Error adding gallery photo: ", error);
+                showAdminAlert('error', `❌ ${error.message || "Gagal menyimpan ke galeri. Cek aturan (Rules) Firestore kamu."}`);
+            } finally {
+                btnSimpanGaleri.disabled = false;
+                btnSimpanGaleri.innerText = originalText;
+            }
+        });
+
+        const galleryQuery = query(collection(db, GALLERY_COLLECTION), orderBy("createdAt", "asc"));
+        onSnapshot(galleryQuery, (snapshot) => {
+            customGalleryItems = snapshot.docs.map((docSnap) => ({
+                id: docSnap.id,
+                ...docSnap.data()
+            }));
+            renderGallery(currentCategory);
+            renderAdminCustomGalleryList();
+        }, (error) => {
+            console.error("Gagal memuat galeri tambahan: ", error);
+        });
 
         function closeEditModal() {
             editingMessageId = null;
@@ -1077,10 +1390,10 @@
             }
 
             if (!adminUnlocked) {
-                const inputAdminKey = prompt(`Khusus Admin: masukkan kode admin untuk BAN perangkat pengirim "${senderName || 'anggota'}":`);
+                const inputAdminKey = prompt(`Khusus Admin: masukkan PIN/kode admin untuk BAN perangkat pengirim "${senderName || 'anggota'}":`);
                 if (inputAdminKey === null) return;
                 if (inputAdminKey.trim() !== ADMIN_DELETE_KEY) {
-                    showNotif('error', "❌ Akses ditolak! Kode admin salah.");
+                    showNotif('error', "❌ Akses ditolak! PIN/kode admin salah.");
                     return;
                 }
                 adminUnlocked = true;
@@ -1277,11 +1590,11 @@
             const ownClient = isMessageFromCurrentClient(target);
 
             if (!ownClient && !adminUnlocked) {
-                const inputAdminKey = prompt(`Khusus Admin: masukkan kode admin untuk menghapus pesan dari "${senderName || 'anggota'}":`);
+                const inputAdminKey = prompt(`Khusus Admin: masukkan PIN/kode admin untuk menghapus pesan dari "${senderName || 'anggota'}":`);
                 if (inputAdminKey === null) return;
 
                 if (inputAdminKey.trim() !== ADMIN_DELETE_KEY) {
-                    showNotif('error', "❌ Akses ditolak! Pesan cuma bisa dihapus langsung dari HP/browser pengirimnya atau pakai kode admin.");
+                    showNotif('error', "❌ Akses ditolak! Pesan cuma bisa dihapus langsung dari HP/browser pengirimnya atau pakai PIN/kode admin.");
                     return;
                 }
                 adminUnlocked = true;
