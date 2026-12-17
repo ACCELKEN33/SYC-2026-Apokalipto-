@@ -26,7 +26,23 @@
     </script>
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <style>
-        body { font-family: 'Plus Jakarta Sans', sans-serif; }
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            caret-color: transparent;
+            -webkit-tap-highlight-color: transparent;
+        }
+        input,
+        textarea,
+        [contenteditable="true"] {
+            caret-color: #eec199;
+            cursor: text;
+        }
+        select,
+        button,
+        [type="checkbox"],
+        [type="file"] {
+            cursor: pointer;
+        }
     </style>
 </head>
 <body class="bg-apokalipto-dark text-gray-100 min-h-screen selection:bg-apokalipto-yellow selection:text-black">
@@ -39,12 +55,12 @@
                 <h1 class="text-lg md:text-xl font-extrabold tracking-wider text-white">APOKALIPTO <span class="text-apokalipto-yellow">SYC 2026</span></h1>
             </div>
             <div class="flex items-center space-x-2">
-                <button type="button" onclick="openAdminPanelModal()" class="md:hidden px-3 py-1.5 rounded-lg bg-apokalipto-card hover:bg-apokalipto-border border border-apokalipto-border text-apokalipto-yellow text-xs font-bold transition cursor-pointer">Panel Admin</button>
+                <button type="button" data-open-admin="chat" class="md:hidden px-3 py-1.5 rounded-lg bg-apokalipto-card hover:bg-apokalipto-border border border-apokalipto-border text-apokalipto-yellow text-xs font-bold transition touch-manipulation">Panel Admin</button>
                 <nav class="hidden md:flex items-center space-x-6 text-sm font-medium text-gray-300">
                     <a href="#galeri" class="hover:text-apokalipto-yellow transition">Galeri Day</a>
-                    <button type="button" onclick="openSaranModal()" class="hover:text-apokalipto-yellow transition cursor-pointer">Saran</button>
+                    <button type="button" onclick="openSaranModal()" class="hover:text-apokalipto-yellow transition">Saran</button>
                     <a href="#pesan" class="hover:text-apokalipto-yellow transition">Papan Pesan</a>
-                    <button type="button" onclick="openAdminPanelModal()" class="px-3 py-1.5 rounded-lg bg-apokalipto-card hover:bg-apokalipto-border border border-apokalipto-border text-apokalipto-yellow font-semibold transition cursor-pointer">Panel Admin</button>
+                    <button type="button" data-open-admin="chat" class="px-3 py-1.5 rounded-lg bg-apokalipto-card hover:bg-apokalipto-border border border-apokalipto-border text-apokalipto-yellow font-semibold transition touch-manipulation">Panel Admin</button>
                 </nav>
             </div>
         </div>
@@ -57,9 +73,6 @@
 
             <div class="relative rounded-3xl overflow-hidden border-2 border-apokalipto-yellow/30 shadow-2xl mb-6 group">
                 <img src="FOTO Apokalipto.jpg" alt="Apokalypto SYC 2026 Header" class="w-full h-auto max-h-[450px] object-cover group-hover:scale-105 transition duration-700">
-                <div class="absolute inset-0 bg-gradient-to-t from-black/70 via-transparent to-transparent flex items-end justify-center pb-6">
-                    <p class="text-apokalipto-yellow font-bold text-lg md:text-xl tracking-wide drop-shadow-md">"Keluarga Solid, Berakar, &amp; Bertumbuh Bersama"</p>
-                </div>
             </div>
 
             <p class="text-gray-400 text-sm md:text-base max-w-2xl mx-auto mb-8">
@@ -67,28 +80,28 @@
             </p>
             <div class="flex flex-wrap justify-center gap-4">
                 <a href="#galeri" class="px-6 py-3 font-bold text-black bg-apokalipto-yellow hover:bg-apokalipto-yellowHover transition rounded-xl shadow-lg shadow-apokalipto-yellow/10">Jelajahi Galeri Day</a>
-                <button type="button" onclick="openSaranModal()" class="px-6 py-3 font-bold text-white bg-apokalipto-card hover:bg-apokalipto-border border border-apokalipto-border transition rounded-xl cursor-pointer">Saran Website</button>
+                <button type="button" onclick="openSaranModal()" class="px-6 py-3 font-bold text-white bg-apokalipto-card hover:bg-apokalipto-border border border-apokalipto-border transition rounded-xl touch-manipulation">Saran Website</button>
                 <a href="#pesan" class="px-6 py-3 font-bold text-white bg-apokalipto-card hover:bg-apokalipto-border border border-apokalipto-border transition rounded-xl">Buka Papan Pesan</a>
-                <button type="button" onclick="openAdminPanelModal()" class="px-6 py-3 font-bold text-apokalipto-yellow bg-apokalipto-card hover:bg-apokalipto-border border border-apokalipto-border transition rounded-xl cursor-pointer">Panel Admin</button>
+                <button type="button" data-open-admin="chat" class="px-6 py-3 font-bold text-apokalipto-yellow bg-apokalipto-card hover:bg-apokalipto-border border border-apokalipto-border transition rounded-xl touch-manipulation">Panel Admin</button>
             </div>
         </div>
     </section>
 
-    <!-- GALERI FOTO -->
+    <!-- GALERI FOTO & VIDEO -->
     <section id="galeri" class="py-20 px-4 max-w-6xl mx-auto">
         <div class="text-center mb-10">
             <h3 class="text-2xl md:text-3xl font-extrabold text-white">Galeri Dokumentasi <span class="text-apokalipto-yellow">Day 1 - 4</span></h3>
-            <p class="text-gray-400 text-sm mt-1">Pilih hari kegiatan untuk melihat dokumentasi foto spesial kelompok Apokalipto.</p>
+            <p class="text-gray-400 text-sm mt-1">Pilih hari kegiatan untuk melihat dokumentasi foto &amp; video spesial kelompok Apokalipto.</p>
         </div>
 
         <div class="flex flex-wrap justify-center gap-2 md:gap-4 mb-10">
-            <button onclick="switchTab('day1')" id="btn-day1" class="px-5 py-2.5 rounded-xl text-sm font-bold transition bg-apokalipto-yellow text-black shadow-md">📅 Day 1</button>
-            <button onclick="switchTab('day2')" id="btn-day2" class="px-5 py-2.5 rounded-xl text-sm font-bold transition bg-apokalipto-card text-gray-300 border border-apokalipto-border hover:border-apokalipto-yellow">📅 Day 2</button>
-            <button onclick="switchTab('day3')" id="btn-day3" class="px-5 py-2.5 rounded-xl text-sm font-bold transition bg-apokalipto-card text-gray-300 border border-apokalipto-border hover:border-apokalipto-yellow">📅 Day 3</button>
-            <button onclick="switchTab('day4')" id="btn-day4" class="px-5 py-2.5 rounded-xl text-sm font-bold transition bg-apokalipto-card text-gray-300 border border-apokalipto-border hover:border-apokalipto-yellow">📅 Day 4</button>
+            <button type="button" onclick="switchTab('day1')" id="btn-day1" class="px-5 py-2.5 rounded-xl text-sm font-bold transition bg-apokalipto-yellow text-black shadow-md touch-manipulation">📅 Day 1</button>
+            <button type="button" onclick="switchTab('day2')" id="btn-day2" class="px-5 py-2.5 rounded-xl text-sm font-bold transition bg-apokalipto-card text-gray-300 border border-apokalipto-border hover:border-apokalipto-yellow touch-manipulation">📅 Day 2</button>
+            <button type="button" onclick="switchTab('day3')" id="btn-day3" class="px-5 py-2.5 rounded-xl text-sm font-bold transition bg-apokalipto-card text-gray-300 border border-apokalipto-border hover:border-apokalipto-yellow touch-manipulation">📅 Day 3</button>
+            <button type="button" onclick="switchTab('day4')" id="btn-day4" class="px-5 py-2.5 rounded-xl text-sm font-bold transition bg-apokalipto-card text-gray-300 border border-apokalipto-border hover:border-apokalipto-yellow touch-manipulation">📅 Day 4</button>
         </div>
 
-        <div id="gallery-container" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-2 lg:grid-cols-4 gap-6"></div>
+        <div id="gallery-container" class="max-w-3xl mx-auto"></div>
     </section>
 
     <!-- PAPAN PESAN -->
@@ -120,20 +133,20 @@
                     <textarea id="isiPesan" rows="4" required placeholder="Tulis pesan atau kesan kegiatan di sini..." class="w-full bg-black border border-apokalipto-border rounded-xl px-4 py-3 text-white focus:outline-none focus:border-apokalipto-yellow transition"></textarea>
                 </div>
 
-                <!-- Upload Foto dari Galeri -->
+                <!-- Import Foto / Video dari Galeri HP -->
                 <div>
-                    <label class="block text-xs font-bold uppercase tracking-wider text-gray-400 mb-2">Upload Foto dari Galeri (Opsional, Maks. 10 MB)</label>
-                    <input type="file" id="fotoFile" accept="image/*" class="w-full bg-black border border-apokalipto-border rounded-xl px-4 py-2.5 text-sm text-gray-300 file:mr-4 file:py-2 file:px-4 file:rounded-lg file:border-0 file:text-xs file:font-bold file:bg-apokalipto-yellow file:text-black hover:file:bg-apokalipto-yellowHover cursor-pointer focus:outline-none focus:border-apokalipto-yellow transition">
+                    <label class="block text-xs font-bold uppercase tracking-wider text-gray-400 mb-2">Import Foto / Video dari HP (Opsional)</label>
+                    <input type="file" id="fotoFile" accept="image/*,video/*" class="w-full bg-black border border-apokalipto-border rounded-xl px-4 py-2.5 text-sm text-gray-300 file:mr-4 file:py-2 file:px-4 file:rounded-lg file:border-0 file:text-xs file:font-bold file:bg-apokalipto-yellow file:text-black hover:file:bg-apokalipto-yellowHover focus:outline-none focus:border-apokalipto-yellow transition">
                     <div id="fotoPreview" class="hidden mt-3 relative bg-black/60 border border-apokalipto-border rounded-2xl p-3">
                         <div class="flex justify-between items-center mb-2">
                             <span id="fotoName" class="text-xs text-gray-400 truncate max-w-[75%]"></span>
-                            <button type="button" id="btnHapusFoto" class="text-xs font-bold text-red-400 hover:text-red-300">Hapus Foto</button>
+                            <button type="button" id="btnHapusFoto" class="text-xs font-bold text-red-400 hover:text-red-300">Hapus Media</button>
                         </div>
                         <div id="previewBox" class="rounded-xl overflow-hidden max-h-64 flex justify-center bg-black"></div>
                     </div>
                 </div>
 
-                <button type="submit" id="btnKirim" class="w-full py-4 font-bold text-black bg-apokalipto-yellow hover:bg-apokalipto-yellowHover transition rounded-xl shadow-lg shadow-apokalipto-yellow/10 disabled:opacity-60 disabled:cursor-not-allowed">
+                <button type="submit" id="btnKirim" class="w-full py-4 font-bold text-black bg-apokalipto-yellow hover:bg-apokalipto-yellowHover transition rounded-xl shadow-lg shadow-apokalipto-yellow/10 disabled:opacity-60 disabled:cursor-not-allowed touch-manipulation">
                     Kirim Pesan ke Papan
                 </button>
             </form>
@@ -163,7 +176,7 @@
                 <div>
                     <span class="text-[11px] font-bold text-apokalipto-yellow uppercase tracking-widest">Ide &amp; Masukan</span>
                     <h4 class="text-lg font-extrabold text-white mt-0.5">Saran Website</h4>
-                    <p class="text-xs text-gray-400 mt-0.5">Punya ide fitur, foto tambahan, atau masukan buat website ini?</p>
+                    <p class="text-xs text-gray-400 mt-0.5">Punya ide fitur, foto/video tambahan, atau masukan buat website ini?</p>
                 </div>
                 <button type="button" id="btnCloseSaranModal" class="text-gray-400 hover:text-white text-xl font-bold px-2">&times;</button>
             </div>
@@ -184,7 +197,7 @@
                     <textarea id="isiSaran" rows="3" required placeholder="Tulis saran untuk website ini..." class="w-full bg-black border border-apokalipto-border rounded-xl px-4 py-2.5 text-sm text-white focus:outline-none focus:border-apokalipto-yellow transition"></textarea>
                 </div>
 
-                <button type="submit" id="btnKirimSaran" class="w-full py-3 font-bold text-sm text-black bg-apokalipto-yellow hover:bg-apokalipto-yellowHover transition rounded-xl shadow-lg shadow-apokalipto-yellow/10 disabled:opacity-60 disabled:cursor-not-allowed">
+                <button type="submit" id="btnKirimSaran" class="w-full py-3 font-bold text-sm text-black bg-apokalipto-yellow hover:bg-apokalipto-yellowHover transition rounded-xl shadow-lg shadow-apokalipto-yellow/10 disabled:opacity-60 disabled:cursor-not-allowed touch-manipulation">
                     Kirim Saran
                 </button>
             </form>
@@ -193,34 +206,34 @@
         </div>
     </div>
 
-    <!-- POP-UP MODAL PANEL ADMIN (MODERASI PESAN, PERANGKAT DIBLOKIR, TAMBAH GALERI DAY, SARAN MASUK) -->
-    <div id="adminPanelModal" class="fixed inset-0 z-50 bg-black/85 backdrop-blur-sm hidden flex items-center justify-center p-4">
-        <div class="bg-apokalipto-card border border-apokalipto-border rounded-3xl max-w-2xl w-full p-6 shadow-2xl max-h-[90vh] overflow-y-auto">
+    <!-- POP-UP MODAL PANEL ADMIN -->
+    <div id="adminPanelModal" class="fixed inset-0 z-50 bg-black/85 backdrop-blur-sm hidden flex items-center justify-center p-3 sm:p-4">
+        <div class="bg-apokalipto-card border border-apokalipto-border rounded-3xl max-w-2xl w-full p-5 sm:p-6 shadow-2xl max-h-[90vh] overflow-y-auto">
             <div class="flex items-start justify-between gap-3 mb-4">
                 <div>
                     <span class="text-[11px] font-bold text-apokalipto-yellow uppercase tracking-widest">Moderasi Pesan, Ban Perangkat Spam, &amp; Kelola Galeri</span>
                     <h4 class="text-lg font-extrabold text-white mt-0.5">Panel Admin Apokalipto</h4>
                 </div>
                 <div class="flex items-center gap-2 shrink-0">
-                    <button type="button" id="btnLockAdminPanel" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-rose-950/90 hover:bg-rose-900 border border-rose-700 text-rose-200 transition cursor-pointer">
+                    <button type="button" id="btnLockAdminPanel" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-rose-950/90 hover:bg-rose-900 border border-rose-700 text-rose-200 transition touch-manipulation">
                         Kunci Panel
                     </button>
-                    <button type="button" id="btnCloseAdminPanelModal" class="text-gray-400 hover:text-white text-xl font-bold px-2 cursor-pointer">&times;</button>
+                    <button type="button" id="btnCloseAdminPanelModal" class="text-gray-400 hover:text-white text-xl font-bold px-2 touch-manipulation">&times;</button>
                 </div>
             </div>
 
             <!-- Navigasi Tab Panel Admin -->
             <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 mb-5 bg-black/60 p-1.5 rounded-2xl border border-apokalipto-border">
-                <button type="button" id="adminTabChat" onclick="switchAdminTab('chat')" class="py-2 px-2.5 rounded-xl text-xs font-bold bg-apokalipto-yellow text-black transition cursor-pointer">
+                <button type="button" id="adminTabChat" onclick="switchAdminTab('chat')" class="py-2 px-2.5 rounded-xl text-xs font-bold bg-apokalipto-yellow text-black transition touch-manipulation">
                     Moderasi Pesan (<span id="adminChatCount">0</span>)
                 </button>
-                <button type="button" id="adminTabBan" onclick="switchAdminTab('ban')" class="py-2 px-2.5 rounded-xl text-xs font-bold text-gray-300 hover:text-white transition cursor-pointer">
+                <button type="button" id="adminTabBan" onclick="switchAdminTab('ban')" class="py-2 px-2.5 rounded-xl text-xs font-bold text-gray-300 hover:text-white transition touch-manipulation">
                     Perangkat Diblokir (<span id="adminBanCount">0</span>)
                 </button>
-                <button type="button" id="adminTabGaleri" onclick="switchAdminTab('galeri')" class="py-2 px-2.5 rounded-xl text-xs font-bold text-gray-300 hover:text-white transition cursor-pointer">
+                <button type="button" id="adminTabGaleri" onclick="switchAdminTab('galeri')" class="py-2 px-2.5 rounded-xl text-xs font-bold text-gray-300 hover:text-white transition touch-manipulation">
                     Tambah Galeri Day
                 </button>
-                <button type="button" id="adminTabSaran" onclick="switchAdminTab('saran')" class="py-2 px-2.5 rounded-xl text-xs font-bold text-gray-300 hover:text-white transition cursor-pointer">
+                <button type="button" id="adminTabSaran" onclick="switchAdminTab('saran')" class="py-2 px-2.5 rounded-xl text-xs font-bold text-gray-300 hover:text-white transition touch-manipulation">
                     Saran Masuk (<span id="adminSaranCount">0</span>)
                 </button>
             </div>
@@ -245,7 +258,7 @@
             <!-- Konten Tab 3: Tambah Galeri Day -->
             <div id="adminContentGaleri" class="hidden space-y-5">
                 <form id="tambahGaleriForm" class="bg-black/50 border border-apokalipto-border rounded-2xl p-4 space-y-4">
-                    <h5 class="text-sm font-bold text-white">Tambah Foto atau Slot Coming Soon ke Galeri</h5>
+                    <h5 class="text-sm font-bold text-white">Tambah Foto / Video ke Galeri</h5>
 
                     <div>
                         <label class="block text-xs font-bold uppercase tracking-wider text-gray-400 mb-1.5">Pilih Hari Kegiatan</label>
@@ -259,7 +272,7 @@
 
                     <div>
                         <label class="block text-xs font-bold uppercase tracking-wider text-gray-400 mb-1.5">Judul Sesi / Kegiatan</label>
-                        <input type="text" id="galeriJudul" placeholder="Contoh: Day 1 - Opening &amp; KKR 1" class="w-full bg-black border border-apokalipto-border rounded-xl px-4 py-2.5 text-xs text-white placeholder-gray-500 focus:outline-none focus:border-apokalipto-yellow transition">
+                        <input type="text" id="galeriJudul" required placeholder="Contoh: Day 1 - Opening &amp; KKR 1" class="w-full bg-black border border-apokalipto-border rounded-xl px-4 py-2.5 text-xs text-white placeholder-gray-500 focus:outline-none focus:border-apokalipto-yellow transition">
                     </div>
 
                     <div>
@@ -267,21 +280,13 @@
                         <input type="text" id="galeriDeskripsi" placeholder="Keterangan singkat momen kegiatan (opsional)..." class="w-full bg-black border border-apokalipto-border rounded-xl px-4 py-2.5 text-xs text-white placeholder-gray-500 focus:outline-none focus:border-apokalipto-yellow transition">
                     </div>
 
-                    <div class="flex items-center justify-between gap-3 bg-black/70 border border-apokalipto-border rounded-xl px-3.5 py-2.5">
-                        <div>
-                            <div class="text-xs font-bold text-apokalipto-yellow">Mode Coming Soon (Foto Belum Ada)</div>
-                            <div class="text-[11px] text-gray-400">Bisa langsung simpan tanpa perlu mengisi kolom lain.</div>
-                        </div>
-                        <input type="checkbox" id="galeriComingSoon" class="w-4 h-4 accent-apokalipto-yellow cursor-pointer">
-                    </div>
-
                     <div id="galeriMediaFields" class="space-y-2.5">
-                        <label class="block text-xs font-bold uppercase tracking-wider text-gray-400">Upload Foto atau URL Gambar</label>
-                        <input type="file" id="galeriFile" accept="image/*" class="w-full bg-black border border-apokalipto-border rounded-xl px-3.5 py-2 text-xs text-gray-300 file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-bold file:bg-apokalipto-yellow file:text-black hover:file:bg-apokalipto-yellowHover cursor-pointer focus:outline-none focus:border-apokalipto-yellow transition">
-                        <input type="url" id="galeriUrl" placeholder="Atau tempel URL gambar (https://...)" class="w-full bg-black border border-apokalipto-border rounded-xl px-4 py-2.5 text-xs text-white placeholder-gray-500 focus:outline-none focus:border-apokalipto-yellow transition">
+                        <label class="block text-xs font-bold uppercase tracking-wider text-gray-400">Import Foto / Video dari HP atau URL Media</label>
+                        <input type="file" id="galeriFile" accept="image/*,video/*" class="w-full bg-black border border-apokalipto-border rounded-xl px-3.5 py-2 text-xs text-gray-300 file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-bold file:bg-apokalipto-yellow file:text-black hover:file:bg-apokalipto-yellowHover focus:outline-none focus:border-apokalipto-yellow transition">
+                        <input type="url" id="galeriUrl" placeholder="Atau tempel URL foto / video (https://...)" class="w-full bg-black border border-apokalipto-border rounded-xl px-4 py-2.5 text-xs text-white placeholder-gray-500 focus:outline-none focus:border-apokalipto-yellow transition">
                     </div>
 
-                    <button type="submit" id="btnSimpanGaleri" class="w-full py-3 rounded-xl text-xs font-bold bg-apokalipto-yellow hover:bg-apokalipto-yellowHover text-black transition cursor-pointer disabled:opacity-60">
+                    <button type="submit" id="btnSimpanGaleri" class="w-full py-3 rounded-xl text-xs font-bold bg-apokalipto-yellow hover:bg-apokalipto-yellowHover text-black transition disabled:opacity-60 touch-manipulation">
                         Simpan ke Galeri Day
                     </button>
                 </form>
@@ -366,16 +371,17 @@
 
     <!-- LIGHTBOX -->
     <div id="lightbox" class="fixed inset-0 z-50 bg-black/90 backdrop-blur-md hidden flex items-center justify-center p-4">
-        <button onclick="closeLightbox()" class="absolute top-6 right-6 text-white text-3xl font-bold bg-white/10 hover:bg-white/20 w-12 h-12 rounded-full flex items-center justify-center transition">&times;</button>
-        <button onclick="prevPhoto()" class="absolute left-4 md:left-8 text-white text-2xl bg-white/10 hover:bg-white/20 w-12 h-12 rounded-full flex items-center justify-center transition">&#10094;</button>
+        <button type="button" onclick="closeLightbox()" class="absolute top-6 right-6 text-white text-3xl font-bold bg-white/10 hover:bg-white/20 w-12 h-12 rounded-full flex items-center justify-center transition">&times;</button>
+        <button type="button" onclick="prevPhoto()" class="absolute left-4 md:left-8 text-white text-2xl bg-white/10 hover:bg-white/20 w-12 h-12 rounded-full flex items-center justify-center transition">&#10094;</button>
 
         <div class="max-w-3xl text-center">
-            <img id="lightboxImg" src="" alt="Zoom Foto" class="max-h-[75vh] max-w-full rounded-2xl mx-auto shadow-2xl border border-apokalipto-border">
+            <img id="lightboxImg" src="" alt="Zoom Media" class="max-h-[75vh] max-w-full rounded-2xl mx-auto shadow-2xl border border-apokalipto-border">
+            <video id="lightboxVideo" src="" controls playsinline class="hidden max-h-[75vh] max-w-full rounded-2xl mx-auto shadow-2xl border border-apokalipto-border bg-black"></video>
             <h4 id="lightboxTitle" class="text-white font-bold text-lg mt-4"></h4>
-            <p id="lightboxDesc" class="text-gray-400 text-sm"></p>
+            <p id="lightboxDesc" class="text-gray-400 text-sm hidden"></p>
         </div>
 
-        <button onclick="nextPhoto()" class="absolute right-4 md:right-8 text-white text-2xl bg-white/10 hover:bg-white/20 w-12 h-12 rounded-full flex items-center justify-center transition">&#10095;</button>
+        <button type="button" onclick="nextPhoto()" class="absolute right-4 md:right-8 text-white text-2xl bg-white/10 hover:bg-white/20 w-12 h-12 rounded-full flex items-center justify-center transition">&#10095;</button>
     </div>
 
     <!-- FOOTER -->
@@ -411,11 +417,11 @@
         const GALLERY_COLLECTION = "apokalipto_gallery";
         const EDIT_WINDOW_MS = 10 * 60 * 1000;
         const MAX_INPUT_PHOTO_SIZE = 10 * 1024 * 1024;
+        const MAX_INPUT_VIDEO_SIZE = 700 * 1024;
         const MAX_COMPRESSED_CHARS = 700000;
         const INITIAL_MESSAGE_LIMIT = 20;
         const LOAD_MORE_STEP = 20;
 
-        // ================= GALERI DEFAULT KOSONG (DIISI LEWAT PANEL ADMIN) =================
         const galleryData = {
             day1: [],
             day2: [],
@@ -438,9 +444,14 @@
                 .replace(/'/g, "&#039;");
         }
 
-        function sanitizeImageSrc(src) {
+        function sanitizeMediaSrc(src) {
             if (!src || typeof src !== "string") return "";
-            if (src.startsWith("data:image/jpeg;base64,") || src.startsWith("data:image/png;base64,") || src.startsWith("data:image/webp;base64,")) {
+            if (
+                src.startsWith("data:image/jpeg;base64,") ||
+                src.startsWith("data:image/png;base64,") ||
+                src.startsWith("data:image/webp;base64,") ||
+                src.startsWith("data:video/")
+            ) {
                 return src;
             }
             try {
@@ -450,6 +461,21 @@
                 }
             } catch (_) {}
             return "";
+        }
+
+        function isVideoSrc(src) {
+            if (!src || typeof src !== "string") return false;
+            if (src.startsWith("data:video/")) return true;
+            return /\.(mp4|webm|ogg|mov)(\?.*)?$/i.test(src);
+        }
+
+        function readFileAsDataUrl(file) {
+            return new Promise((resolve, reject) => {
+                const reader = new FileReader();
+                reader.onload = (ev) => resolve(ev.target.result);
+                reader.onerror = () => reject(new Error("Gagal membaca file."));
+                reader.readAsDataURL(file);
+            });
         }
 
         function getUserTimeZoneLabel() {
@@ -567,10 +593,11 @@
             const extraItems = customGalleryItems
                 .filter((item) => item.day === category)
                 .map((item) => {
-                    const safeUrl = sanitizeImageSrc(item.url);
+                    const safeUrl = sanitizeMediaSrc(item.url);
                     const isComingSoon = Boolean(item.comingSoon) || !safeUrl;
                     return {
                         url: safeUrl,
+                        isVideo: Boolean(safeUrl) && isVideoSrc(safeUrl),
                         comingSoon: isComingSoon,
                         title: item.title || (isComingSoon ? "Coming Soon" : ""),
                         desc: (item.desc || "").trim()
@@ -581,24 +608,21 @@
 
         function renderComingSoonDayPlaceholder(container, category) {
             const dayLabel = category.replace('day', 'Day ');
-            container.className = "max-w-xl mx-auto";
+            container.className = "max-w-3xl mx-auto";
             container.innerHTML = `
-                <div class="bg-apokalipto-card border border-dashed border-apokalipto-border rounded-3xl p-8 text-center shadow-xl">
-                    <span class="inline-block px-3 py-1 text-[11px] font-bold uppercase tracking-widest rounded-full bg-apokalipto-yellow/15 text-apokalipto-yellow mb-3">
+                <div class="bg-apokalipto-card border border-dashed border-apokalipto-border rounded-3xl p-8 md:p-10 text-center shadow-xl min-h-[240px] flex flex-col items-center justify-between gap-6">
+                    <span class="inline-block px-3.5 py-1 text-xs font-bold uppercase tracking-widest rounded-full bg-apokalipto-yellow/15 text-apokalipto-yellow border border-apokalipto-yellow/25">
                         ${escapeHtml(dayLabel)}
                     </span>
-                    <h4 class="text-xl font-extrabold text-white">Dokumentasi Coming Soon</h4>
-                    <p class="text-gray-400 text-sm mt-2">
-                        Foto untuk <strong class="text-gray-200">${escapeHtml(dayLabel)}</strong> belum diunggah. Foto akan muncul otomatis setelah ditambahkan lewat Panel Admin.
-                    </p>
-                    <div class="mt-6 flex flex-wrap justify-center gap-3">
-                        <button type="button" disabled class="px-5 py-2.5 rounded-xl text-xs font-bold bg-black/70 border border-apokalipto-border text-apokalipto-yellow cursor-not-allowed">
-                            ⏳ Coming Soon
-                        </button>
-                        <button type="button" onclick="openAdminPanelModal('galeri')" class="px-5 py-2.5 rounded-xl text-xs font-bold bg-apokalipto-yellow hover:bg-apokalipto-yellowHover text-black transition cursor-pointer">
-                            + Tambah Foto (Admin)
-                        </button>
+                    <div>
+                        <h4 class="text-xl md:text-2xl font-extrabold text-white">Dokumentasi Coming Soon</h4>
+                        <p class="text-gray-400 text-sm mt-2 max-w-md mx-auto">
+                            Foto atau video untuk <strong class="text-gray-200">${escapeHtml(dayLabel)}</strong> belum diunggah.
+                        </p>
                     </div>
+                    <p class="text-xs md:text-sm font-bold tracking-widest uppercase text-apokalipto-yellow/90">
+                        Coming Soon
+                    </p>
                 </div>
             `;
         }
@@ -624,20 +648,20 @@
                 if (item.comingSoon || !item.url) {
                     card.className = "group relative bg-apokalipto-card border border-dashed border-apokalipto-border rounded-2xl overflow-hidden shadow-md flex flex-col justify-between";
                     card.innerHTML = `
-                        <div class="aspect-video bg-black/70 relative flex flex-col items-center justify-center p-4 text-center border-b border-apokalipto-border/60">
-                            <span class="px-3 py-1 rounded-full text-[11px] font-extrabold uppercase tracking-wider bg-apokalipto-yellow/15 text-apokalipto-yellow border border-apokalipto-yellow/30">
+                        <div class="aspect-video bg-black/75 relative flex flex-col items-center justify-center p-4 text-center border-b border-apokalipto-border/60">
+                            <span class="text-xs font-extrabold tracking-widest uppercase text-apokalipto-yellow">
                                 Coming Soon
                             </span>
                         </div>
-                        <div class="p-4 flex-1 flex flex-col justify-between gap-3">
+                        <div class="p-4 flex-1 flex flex-col justify-between gap-2">
                             <div>
                                 <span class="text-xs font-semibold text-apokalipto-yellow uppercase tracking-wider">${category.toUpperCase()}</span>
                                 <h4 class="font-bold text-white text-base mt-1">${escapeHtml(item.title)}</h4>
                                 ${descHtml}
                             </div>
-                            <button type="button" disabled class="w-full py-2 px-3 rounded-xl text-xs font-bold bg-black/60 border border-apokalipto-border text-gray-400 cursor-not-allowed">
+                            <p class="text-center text-xs font-bold tracking-wider uppercase text-apokalipto-yellow/80 pt-2">
                                 Coming Soon
-                            </button>
+                            </p>
                         </div>
                     `;
                     container.appendChild(card);
@@ -646,12 +670,17 @@
 
                 card.className = "group relative bg-apokalipto-card border border-apokalipto-border rounded-2xl overflow-hidden shadow-md cursor-pointer hover:border-apokalipto-yellow transition";
                 card.onclick = () => openLightbox(category, index);
+
+                const mediaHtml = item.isVideo
+                    ? `<video src="${escapeHtml(item.url)}" muted playsinline preload="metadata" class="object-cover w-full h-full bg-black"></video>`
+                    : `<img src="${escapeHtml(item.url)}" alt="${escapeHtml(item.title)}" class="object-cover w-full h-full group-hover:scale-105 transition duration-500">`;
+
                 card.innerHTML = `
                     <div class="aspect-video bg-gray-900 relative overflow-hidden">
-                        <img src="${escapeHtml(item.url)}" alt="${escapeHtml(item.title)}" class="object-cover w-full h-full group-hover:scale-105 transition duration-500">
+                        ${mediaHtml}
                     </div>
                     <div class="p-4">
-                        <span class="text-xs font-semibold text-apokalipto-yellow uppercase tracking-wider">${category.toUpperCase()}</span>
+                        <span class="text-xs font-semibold text-apokalipto-yellow uppercase tracking-wider">${category.toUpperCase()} ${item.isVideo ? "• VIDEO" : ""}</span>
                         <h4 class="font-bold text-white text-base mt-1">${escapeHtml(item.title)}</h4>
                         ${descHtml}
                     </div>
@@ -665,9 +694,9 @@
             ['day1', 'day2', 'day3', 'day4'].forEach(cat => {
                 const btn = document.getElementById(`btn-${cat}`);
                 if (cat === category) {
-                    btn.className = "px-5 py-2.5 rounded-xl text-sm font-bold transition bg-apokalipto-yellow text-black shadow-md";
+                    btn.className = "px-5 py-2.5 rounded-xl text-sm font-bold transition bg-apokalipto-yellow text-black shadow-md touch-manipulation";
                 } else {
-                    btn.className = "px-5 py-2.5 rounded-xl text-sm font-bold transition bg-apokalipto-card text-gray-300 border border-apokalipto-border hover:border-apokalipto-yellow";
+                    btn.className = "px-5 py-2.5 rounded-xl text-sm font-bold transition bg-apokalipto-card text-gray-300 border border-apokalipto-border hover:border-apokalipto-yellow touch-manipulation";
                 }
             });
             renderGallery(category);
@@ -691,13 +720,30 @@
             return -1;
         }
 
+        function showLightboxMedia(src, isVideo) {
+            const imgEl = document.getElementById('lightboxImg');
+            const vidEl = document.getElementById('lightboxVideo');
+            if (isVideo) {
+                imgEl.src = "";
+                imgEl.classList.add('hidden');
+                vidEl.src = src;
+                vidEl.classList.remove('hidden');
+            } else {
+                vidEl.pause();
+                vidEl.src = "";
+                vidEl.classList.add('hidden');
+                imgEl.src = src;
+                imgEl.classList.remove('hidden');
+            }
+        }
+
         function updateLightboxContent() {
             isMessageLightbox = false;
             setLightboxNavVisibility(true);
             const list = activeGalleryList.length > 0 ? activeGalleryList : getCombinedGalleryForDay(currentCategory);
             const item = list[currentIndex];
             if (!item || item.comingSoon || !item.url) return;
-            document.getElementById('lightboxImg').src = item.url;
+            showLightboxMedia(item.url, Boolean(item.isVideo));
             document.getElementById('lightboxTitle').innerText = item.title;
             const descEl = document.getElementById('lightboxDesc');
             descEl.innerText = item.desc || "";
@@ -717,13 +763,13 @@
         function openMessageLightbox(messageId) {
             const target = allMessages.find((m) => String(m.id) === String(messageId));
             if (!target) return;
-            const safePhoto = sanitizeImageSrc(target.photoData || target.mediaUrl);
-            if (!safePhoto) return;
+            const safeMedia = sanitizeMediaSrc(target.photoData || target.mediaUrl);
+            if (!safeMedia) return;
 
             isMessageLightbox = true;
             setLightboxNavVisibility(false);
-            document.getElementById('lightboxImg').src = safePhoto;
-            document.getElementById('lightboxTitle').innerText = `Foto dari ${target.name || 'Anggota'}`;
+            showLightboxMedia(safeMedia, isVideoSrc(safeMedia));
+            document.getElementById('lightboxTitle').innerText = `Media dari ${target.name || 'Anggota'}`;
             const descEl = document.getElementById('lightboxDesc');
             descEl.innerText = target.message || "";
             descEl.classList.toggle('hidden', !target.message);
@@ -731,9 +777,12 @@
         }
 
         function closeLightbox() {
+            const vidEl = document.getElementById('lightboxVideo');
+            vidEl.pause();
+            vidEl.src = "";
+            document.getElementById('lightboxImg').src = "";
             document.getElementById('lightbox').classList.add('hidden');
             if (isMessageLightbox) {
-                document.getElementById('lightboxImg').src = "";
                 isMessageLightbox = false;
                 setLightboxNavVisibility(true);
             }
@@ -771,7 +820,7 @@
             }
         });
 
-        // ================= SARAN WEBSITE (ANGGOTA POP-UP + DATA KE PANEL ADMIN) =================
+        // ================= SARAN WEBSITE =================
         const saranModal = document.getElementById('saranModal');
         const btnCloseSaranModal = document.getElementById('btnCloseSaranModal');
         const saranForm = document.getElementById('saranForm');
@@ -837,7 +886,7 @@
                             <span class="font-bold text-apokalipto-yellow text-xs">${escapeHtml(data.name)}</span>
                             <div class="flex items-center gap-3">
                                 <span class="text-[11px] text-gray-500">${formatFirestoreTime(data)}</span>
-                                <button type="button" onclick='deleteSuggestionByAdmin(${safeIdJs}, ${safeNameJs})' class="text-xs font-semibold text-red-400 hover:text-red-300 transition cursor-pointer">Hapus</button>
+                                <button type="button" onclick='deleteSuggestionByAdmin(${safeIdJs}, ${safeNameJs})' class="text-xs font-semibold text-red-400 hover:text-red-300 transition">Hapus</button>
                             </div>
                         </div>
                         <p class="text-gray-300 text-xs whitespace-pre-line">${escapeHtml(data.suggestion)}</p>
@@ -934,8 +983,6 @@
         const galeriHari = document.getElementById('galeriHari');
         const galeriJudul = document.getElementById('galeriJudul');
         const galeriDeskripsi = document.getElementById('galeriDeskripsi');
-        const galeriComingSoon = document.getElementById('galeriComingSoon');
-        const galeriMediaFields = document.getElementById('galeriMediaFields');
         const galeriFile = document.getElementById('galeriFile');
         const galeriUrl = document.getElementById('galeriUrl');
         const btnSimpanGaleri = document.getElementById('btnSimpanGaleri');
@@ -968,22 +1015,6 @@
         let visibleLimit = INITIAL_MESSAGE_LIMIT;
         let searchDebounceTimer = null;
 
-        function syncGalleryMediaInputs() {
-            const isComingSoon = galeriComingSoon.checked;
-            galeriJudul.required = !isComingSoon;
-            galeriDeskripsi.required = false;
-            galeriMediaFields.classList.toggle('opacity-50', isComingSoon);
-            galeriFile.disabled = isComingSoon;
-            galeriUrl.disabled = isComingSoon;
-            if (isComingSoon) {
-                galeriFile.value = "";
-                galeriUrl.value = "";
-            }
-        }
-
-        galeriComingSoon.addEventListener('change', syncGalleryMediaInputs);
-        syncGalleryMediaInputs();
-
         function showAdminAlert(type, text) {
             adminModalAlert.className = type === 'error'
                 ? "mb-4 p-3 rounded-xl text-xs font-medium bg-red-950/80 border border-red-800 text-red-300"
@@ -1006,8 +1037,8 @@
             tabMap.forEach(({ key, btn, content }) => {
                 const isActive = key === tabName;
                 btn.className = isActive
-                    ? "py-2 px-2.5 rounded-xl text-xs font-bold bg-apokalipto-yellow text-black transition cursor-pointer"
-                    : "py-2 px-2.5 rounded-xl text-xs font-bold text-gray-300 hover:text-white transition cursor-pointer";
+                    ? "py-2 px-2.5 rounded-xl text-xs font-bold bg-apokalipto-yellow text-black transition touch-manipulation"
+                    : "py-2 px-2.5 rounded-xl text-xs font-bold text-gray-300 hover:text-white transition touch-manipulation";
                 content.classList.toggle('hidden', !isActive);
             });
 
@@ -1043,6 +1074,15 @@
         window.openAdminPanelModal = openAdminPanelModal;
         window.closeAdminPanelModal = closeAdminPanelModal;
 
+        document.querySelectorAll('[data-open-admin]').forEach((btn) => {
+            btn.addEventListener('click', (e) => {
+                e.preventDefault();
+                e.stopPropagation();
+                const tab = btn.getAttribute('data-open-admin') || 'chat';
+                openAdminPanelModal(tab);
+            });
+        });
+
         btnCloseAdminPanelModal.addEventListener('click', closeAdminPanelModal);
         btnLockAdminPanel.addEventListener('click', lockAdminPanel);
         adminPanelModal.addEventListener('click', (e) => {
@@ -1071,7 +1111,7 @@
                             <span class="font-bold text-white">${labelName}</span>
                             <span class="text-gray-500 ml-1.5">(${shortId}... • ${deviceMsgCount} chat)</span>
                         </div>
-                        <button type="button" onclick='unbanClientDevice(${safeCidJs}, ${safeNameJs})' class="px-3 py-1 rounded-lg text-xs font-bold bg-apokalipto-yellow text-black hover:bg-apokalipto-yellowHover transition shrink-0 cursor-pointer">
+                        <button type="button" onclick='unbanClientDevice(${safeCidJs}, ${safeNameJs})' class="px-3 py-1 rounded-lg text-xs font-bold bg-apokalipto-yellow text-black hover:bg-apokalipto-yellowHover transition shrink-0">
                             Unban
                         </button>
                     </div>
@@ -1099,18 +1139,18 @@
             adminChatList.innerHTML = list.map((msg) => {
                 const safeIdJs = JSON.stringify(String(msg.id));
                 const safeNameJs = JSON.stringify(String(msg.name || ""));
-                const previewText = escapeHtml((msg.message || "").trim() || (msg.photoData ? "[Foto saja]" : "-"));
+                const previewText = escapeHtml((msg.message || "").trim() || (msg.photoData ? "[Media saja]" : "-"));
                 return `
                     <div class="flex items-start justify-between gap-3 bg-black/60 border border-apokalipto-border/80 p-3 rounded-xl text-xs">
                         <div class="min-w-0 flex-1">
                             <div class="flex items-center gap-2 flex-wrap">
                                 <span class="font-bold text-apokalipto-yellow">${escapeHtml(msg.name || "Anggota")}</span>
                                 <span class="text-[11px] text-gray-500">${formatFirestoreTime(msg)}</span>
-                                ${msg.photoData ? '<span class="text-[10px] text-gray-400">• Ada foto</span>' : ''}
+                                ${msg.photoData ? '<span class="text-[10px] text-gray-400">• Ada media</span>' : ''}
                             </div>
                             <p class="text-gray-300 mt-1 line-clamp-2 whitespace-pre-line">${previewText}</p>
                         </div>
-                        <button type="button" onclick='deleteMessage(${safeIdJs}, ${safeNameJs})' class="px-3 py-1.5 rounded-lg text-xs font-bold bg-red-950/90 hover:bg-red-800 border border-red-700 text-red-200 transition shrink-0 cursor-pointer">
+                        <button type="button" onclick='deleteMessage(${safeIdJs}, ${safeNameJs})' class="px-3 py-1.5 rounded-lg text-xs font-bold bg-red-950/90 hover:bg-red-800 border border-red-700 text-red-200 transition shrink-0">
                             Hapus
                         </button>
                     </div>
@@ -1141,11 +1181,13 @@
             adminCustomGalleryList.innerHTML = customGalleryItems.map((item) => {
                 const safeIdJs = JSON.stringify(String(item.id));
                 const safeTitleJs = JSON.stringify(String(item.title || ""));
-                const safeThumb = sanitizeImageSrc(item.url);
+                const safeThumb = sanitizeMediaSrc(item.url);
                 const isComingSoon = Boolean(item.comingSoon) || !safeThumb;
                 const thumbHtml = isComingSoon
                     ? `<div class="w-12 h-9 rounded-lg border border-dashed border-apokalipto-yellow/50 bg-black flex items-center justify-center text-[9px] font-bold text-apokalipto-yellow shrink-0">SOON</div>`
-                    : `<img src="${escapeHtml(safeThumb)}" alt="" class="w-12 h-9 object-cover rounded-lg border border-apokalipto-border shrink-0">`;
+                    : isVideoSrc(safeThumb)
+                        ? `<div class="w-12 h-9 rounded-lg border border-apokalipto-border bg-black flex items-center justify-center text-[9px] font-bold text-apokalipto-yellow shrink-0">VID</div>`
+                        : `<img src="${escapeHtml(safeThumb)}" alt="" class="w-12 h-9 object-cover rounded-lg border border-apokalipto-border shrink-0">`;
 
                 return `
                     <div class="flex items-center justify-between gap-3 bg-black/60 border border-apokalipto-border/80 p-2.5 rounded-xl text-xs">
@@ -1156,7 +1198,7 @@
                                 <div class="font-bold text-white truncate">${escapeHtml(item.title || "")}</div>
                             </div>
                         </div>
-                        <button type="button" onclick='deleteCustomGalleryItem(${safeIdJs}, ${safeTitleJs})' class="px-3 py-1 rounded-lg text-xs font-bold bg-red-950/90 hover:bg-red-800 border border-red-700 text-red-200 transition shrink-0 cursor-pointer">
+                        <button type="button" onclick='deleteCustomGalleryItem(${safeIdJs}, ${safeTitleJs})' class="px-3 py-1 rounded-lg text-xs font-bold bg-red-950/90 hover:bg-red-800 border border-red-700 text-red-200 transition shrink-0">
                             Hapus
                         </button>
                     </div>
@@ -1177,19 +1219,18 @@
             e.preventDefault();
 
             const day = galeriHari.value;
-            const comingSoon = galeriComingSoon.checked;
-            const title = galeriJudul.value.trim() || (comingSoon ? "Coming Soon" : "");
+            const title = galeriJudul.value.trim();
             const desc = galeriDeskripsi.value.trim();
             const rawUrl = galeriUrl.value.trim();
             const file = galeriFile.files && galeriFile.files[0];
 
-            if (!comingSoon && !title) {
-                showAdminAlert('error', "❌ Judul sesi/kegiatan wajib diisi untuk foto galeri.");
+            if (!title) {
+                showAdminAlert('error', "❌ Judul sesi/kegiatan wajib diisi.");
                 return;
             }
 
-            if (!comingSoon && !file && !rawUrl) {
-                showAdminAlert('error', "❌ Pilih file foto, tempel URL gambar, atau centang Mode Coming Soon.");
+            if (!file && !rawUrl) {
+                showAdminAlert('error', "❌ Pilih foto atau video dari HP atau tempel URL media.");
                 return;
             }
 
@@ -1200,20 +1241,24 @@
             try {
                 let finalUrl = "";
 
-                if (!comingSoon) {
-                    if (file) {
-                        if (!file.type.startsWith('image/')) {
-                            throw new Error("Pilih file foto valid (JPG, PNG, WEBP).");
-                        }
+                if (file) {
+                    if (file.type.startsWith('image/')) {
                         if (file.size > MAX_INPUT_PHOTO_SIZE) {
                             throw new Error("Ukuran foto maksimal 10 MB.");
                         }
                         finalUrl = await compressPhotoToBase64(file);
-                    } else {
-                        finalUrl = sanitizeImageSrc(rawUrl);
-                        if (!finalUrl || finalUrl.startsWith("data:")) {
-                            throw new Error("Masukkan URL gambar valid berawalan https:// atau http://.");
+                    } else if (file.type.startsWith('video/')) {
+                        if (file.size > MAX_INPUT_VIDEO_SIZE) {
+                            throw new Error("Ukuran video file langsung maksimal ~700 KB agar muat di Firestore. Untuk video lebih besar, gunakan URL video.");
                         }
+                        finalUrl = await readFileAsDataUrl(file);
+                    } else {
+                        throw new Error("Pilih file foto atau video yang valid.");
+                    }
+                } else {
+                    finalUrl = sanitizeMediaSrc(rawUrl);
+                    if (!finalUrl || finalUrl.startsWith("data:")) {
+                        throw new Error("Masukkan URL valid berawalan https:// atau http://.");
                     }
                 }
 
@@ -1222,23 +1267,17 @@
                     title,
                     desc,
                     url: finalUrl,
-                    comingSoon,
+                    comingSoon: false,
                     createdAt: serverTimestamp()
                 });
 
                 tambahGaleriForm.reset();
-                syncGalleryMediaInputs();
-                showAdminAlert(
-                    'success',
-                    comingSoon
-                        ? `⏳ Slot Coming Soon ditambahkan ke ${day.toUpperCase()}!`
-                        : `✅ Foto berhasil ditambahkan ke ${day.toUpperCase()}!`
-                );
+                showAdminAlert('success', `✅ Media berhasil ditambahkan ke ${day.toUpperCase()}!`);
                 if (currentCategory === day) {
                     renderGallery(currentCategory);
                 }
             } catch (error) {
-                console.error("Error adding gallery photo: ", error);
+                console.error("Error adding gallery item: ", error);
                 showAdminAlert('error', `❌ ${error.message || "Gagal menyimpan ke galeri. Cek aturan (Rules) Firestore kamu."}`);
             } finally {
                 btnSimpanGaleri.disabled = false;
@@ -1412,15 +1451,15 @@
             } else {
                 deviceChatCheckboxList.innerHTML = deviceMessages.map((msg) => {
                     const isTrigger = String(msg.id) === String(triggerMessageId);
-                    const previewText = escapeHtml((msg.message || "").trim() || (msg.photoData ? "[Foto saja]" : "-"));
+                    const previewText = escapeHtml((msg.message || "").trim() || (msg.photoData ? "[Media saja]" : "-"));
                     const msgName = escapeHtml(msg.name || "Anggota");
                     return `
                         <label class="flex items-start gap-2.5 bg-black/60 border border-apokalipto-border/80 hover:border-apokalipto-yellow/60 p-3 rounded-xl cursor-pointer transition">
-                            <input type="checkbox" value="${escapeHtml(msg.id)}" ${isTrigger ? "checked" : ""} class="mt-1 accent-rose-500 rounded cursor-pointer">
+                            <input type="checkbox" value="${escapeHtml(msg.id)}" ${isTrigger ? "checked" : ""} class="mt-1 accent-rose-500 rounded">
                             <div class="min-w-0 flex-1 text-xs">
                                 <div class="flex items-center justify-between gap-2">
                                     <span class="font-bold text-apokalipto-yellow">${msgName}</span>
-                                    ${msg.photoData ? '<span class="text-[10px] text-gray-400">Ada foto</span>' : ''}
+                                    ${msg.photoData ? '<span class="text-[10px] text-gray-400">Ada media</span>' : ''}
                                 </div>
                                 <p class="text-gray-300 mt-0.5 line-clamp-2 whitespace-pre-line">${previewText}</p>
                             </div>
@@ -1517,15 +1556,24 @@
                 return;
             }
 
-            if (!file.type.startsWith('image/')) {
+            const isImg = file.type.startsWith('image/');
+            const isVid = file.type.startsWith('video/');
+
+            if (!isImg && !isVid) {
                 resetPhotoSelection();
-                showNotif('error', "❌ Pilih file foto (JPG, PNG, WEBP).");
+                showNotif('error', "❌ Pilih file foto atau video yang valid.");
                 return;
             }
 
-            if (file.size > MAX_INPUT_PHOTO_SIZE) {
+            if (isImg && file.size > MAX_INPUT_PHOTO_SIZE) {
                 resetPhotoSelection();
                 showNotif('error', "❌ Ukuran foto maksimal 10 MB.");
+                return;
+            }
+
+            if (isVid && file.size > MAX_INPUT_VIDEO_SIZE) {
+                resetPhotoSelection();
+                showNotif('error', "❌ Ukuran video file langsung maksimal ~700 KB.");
                 return;
             }
 
@@ -1533,7 +1581,9 @@
             selectedPhoto = file;
             previewObjectUrl = URL.createObjectURL(file);
             fotoName.innerText = `${file.name} (${(file.size / (1024 * 1024)).toFixed(2)} MB)`;
-            previewBox.innerHTML = `<img src="${previewObjectUrl}" alt="Preview" class="max-h-60 w-auto object-contain rounded-xl">`;
+            previewBox.innerHTML = isVid
+                ? `<video src="${previewObjectUrl}" controls playsinline class="max-h-60 w-auto object-contain rounded-xl bg-black"></video>`
+                : `<img src="${previewObjectUrl}" alt="Preview" class="max-h-60 w-auto object-contain rounded-xl">`;
             fotoPreview.classList.remove('hidden');
         });
 
@@ -1646,16 +1696,22 @@
             itemsToRender.forEach((data) => {
                 const timeString = formatFirestoreTime(data);
                 const safeIdJs = JSON.stringify(String(data.id));
-                const safePhoto = sanitizeImageSrc(data.photoData || data.mediaUrl);
-                const photoHtml = safePhoto
-                    ? `
-                        <div class="group relative mt-3 rounded-xl overflow-hidden bg-black border border-apokalipto-border">
-                            <img src="${safePhoto}" alt="Foto dari ${escapeHtml(data.name)}" loading="lazy" decoding="async" onclick='openMessageLightbox(${safeIdJs})' class="w-full max-h-80 object-contain bg-black cursor-zoom-in transition duration-300 group-hover:scale-[1.015]">
-                            <button type="button" onclick='openMessageLightbox(${safeIdJs})' class="absolute bottom-2.5 right-2.5 px-3 py-1.5 rounded-lg text-xs font-bold bg-black/80 hover:bg-apokalipto-yellow text-white hover:text-black border border-white/15 transition backdrop-blur-sm">
-                                🔍 Perbesar
-                            </button>
-                        </div>
-                    `
+                const safeMedia = sanitizeMediaSrc(data.photoData || data.mediaUrl);
+                const mediaHtml = safeMedia
+                    ? isVideoSrc(safeMedia)
+                        ? `
+                            <div class="mt-3 rounded-xl overflow-hidden bg-black border border-apokalipto-border">
+                                <video src="${safeMedia}" controls playsinline preload="metadata" class="w-full max-h-80 object-contain bg-black"></video>
+                            </div>
+                        `
+                        : `
+                            <div class="group relative mt-3 rounded-xl overflow-hidden bg-black border border-apokalipto-border">
+                                <img src="${safeMedia}" alt="Foto dari ${escapeHtml(data.name)}" loading="lazy" decoding="async" onclick='openMessageLightbox(${safeIdJs})' class="w-full max-h-80 object-contain bg-black cursor-zoom-in transition duration-300 group-hover:scale-[1.015]">
+                                <button type="button" onclick='openMessageLightbox(${safeIdJs})' class="absolute bottom-2.5 right-2.5 px-3 py-1.5 rounded-lg text-xs font-bold bg-black/80 hover:bg-apokalipto-yellow text-white hover:text-black border border-white/15 transition backdrop-blur-sm">
+                                    🔍 Perbesar
+                                </button>
+                            </div>
+                        `
                     : "";
 
                 const safeNameJs = JSON.stringify(String(data.name || ""));
@@ -1693,7 +1749,7 @@
                         </div>
                     </div>
                     <p class="text-gray-300 text-sm whitespace-pre-line">${escapeHtml(data.message)}</p>
-                    ${photoHtml}
+                    ${mediaHtml}
                 `;
                 fragment.appendChild(card);
             });
@@ -1739,12 +1795,14 @@
 
             btnKirim.disabled = true;
             const originalBtnText = btnKirim.innerText;
-            btnKirim.innerText = selectedPhoto ? "Mengompres & mengirim..." : "Mengirim pesan...";
+            btnKirim.innerText = selectedPhoto ? "Memproses & mengirim..." : "Mengirim pesan...";
 
             try {
                 let photoData = "";
                 if (selectedPhoto) {
-                    photoData = await compressPhotoToBase64(selectedPhoto);
+                    photoData = selectedPhoto.type.startsWith('video/')
+                        ? await readFileAsDataUrl(selectedPhoto)
+                        : await compressPhotoToBase64(selectedPhoto);
                 }
 
                 await addDoc(collection(db, "apokalipto_messages"), {
