@@ -58,6 +58,7 @@
                 <button type="button" data-open-admin="chat" class="md:hidden px-3 py-1.5 rounded-lg bg-apokalipto-card hover:bg-apokalipto-border border border-apokalipto-border text-apokalipto-yellow text-xs font-bold transition touch-manipulation">Panel Admin</button>
                 <nav class="hidden md:flex items-center space-x-6 text-sm font-medium text-gray-300">
                     <a href="#galeri" class="hover:text-apokalipto-yellow transition">Galeri Day</a>
+                    <a href="#anggota" class="hover:text-apokalipto-yellow transition">Anggota</a>
                     <button type="button" onclick="openSaranModal()" class="hover:text-apokalipto-yellow transition">Saran</button>
                     <a href="#pesan" class="hover:text-apokalipto-yellow transition">Papan Pesan</a>
                     <button type="button" data-open-admin="chat" class="px-3 py-1.5 rounded-lg bg-apokalipto-card hover:bg-apokalipto-border border border-apokalipto-border text-apokalipto-yellow font-semibold transition touch-manipulation">Panel Admin</button>
@@ -84,6 +85,7 @@
             </p>
             <div class="flex flex-wrap justify-center gap-4">
                 <a href="#galeri" class="px-6 py-3 font-bold text-black bg-apokalipto-yellow hover:bg-apokalipto-yellowHover transition rounded-xl shadow-lg shadow-apokalipto-yellow/10">Jelajahi Galeri Day</a>
+                <a href="#anggota" class="px-6 py-3 font-bold text-white bg-apokalipto-card hover:bg-apokalipto-border border border-apokalipto-border transition rounded-xl">Daftar Anggota</a>
                 <button type="button" onclick="openSaranModal()" class="px-6 py-3 font-bold text-white bg-apokalipto-card hover:bg-apokalipto-border border border-apokalipto-border transition rounded-xl touch-manipulation">Saran Website</button>
                 <a href="#pesan" class="px-6 py-3 font-bold text-white bg-apokalipto-card hover:bg-apokalipto-border border border-apokalipto-border transition rounded-xl">Buka Papan Pesan</a>
                 <button type="button" data-open-admin="chat" class="px-6 py-3 font-bold text-apokalipto-yellow bg-apokalipto-card hover:bg-apokalipto-border border border-apokalipto-border transition rounded-xl touch-manipulation">Panel Admin</button>
@@ -106,6 +108,37 @@
         </div>
 
         <div id="gallery-container" class="max-w-3xl mx-auto"></div>
+    </section>
+
+    <!-- DISPLAY DAFTAR PEMBINA & ANGGOTA -->
+    <section id="anggota" class="py-16 px-4 max-w-5xl mx-auto border-t border-apokalipto-border/70">
+        <div class="bg-apokalipto-card border border-apokalipto-border rounded-3xl p-6 md:p-10 shadow-2xl">
+            <div class="flex flex-col md:flex-row md:items-end md:justify-between gap-4 mb-6">
+                <div>
+                    <span class="text-xs font-bold text-apokalipto-yellow uppercase tracking-widest">Keluarga Apokalipto • SYC 2026</span>
+                    <h3 class="text-2xl md:text-3xl font-extrabold text-white mt-1">Pembina &amp; <span class="text-apokalipto-yellow">Anggota</span></h3>
+                    <p class="text-gray-400 text-sm mt-1">Total kelompok: <strong class="text-gray-200">23 orang</strong> (2 pembina &amp; 21 anggota • 14 perempuan &amp; 9 laki-laki). Klik Perempuan/Laki-laki untuk filter, klik 23 untuk kembali normal.</p>
+                </div>
+                <div class="w-full md:w-64">
+                    <input type="text" id="searchRoster" placeholder="Cari nama pembina atau anggota..." class="w-full bg-black border border-apokalipto-border rounded-xl px-4 py-2.5 text-sm text-white placeholder-gray-500 focus:outline-none focus:border-apokalipto-yellow transition">
+                </div>
+            </div>
+
+            <!-- Ringkasan Angka -->
+            <div id="rosterSummary" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-3 mb-8"></div>
+
+            <!-- Pembina -->
+            <div class="mb-8">
+                <h4 class="text-xs font-bold uppercase tracking-wider text-apokalipto-yellow mb-3">Pembina Kelompok</h4>
+                <div id="pembinaDisplay" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
+            </div>
+
+            <!-- Anggota -->
+            <div>
+                <h4 class="text-xs font-bold uppercase tracking-wider text-apokalipto-yellow mb-3">Anggota Kelompok</h4>
+                <div id="anggotaDisplay" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-2.5"></div>
+            </div>
+        </div>
     </section>
 
     <!-- PAPAN PESAN -->
@@ -426,6 +459,37 @@
         const INITIAL_MESSAGE_LIMIT = 20;
         const LOAD_MORE_STEP = 20;
 
+        // ================= DISPLAY PEMBINA & ANGGOTA =================
+        const ROSTER_DATA = {
+            pembina: [
+                { name: "Wia Wulandari", role: "Pembimbing Apokalipto • SYC 26", gender: "F" },
+                { name: "Brian Chandra", role: "Pembimbing Apokalipto • SYC 26", gender: "M" }
+            ],
+            anggota: [
+                { name: "Cristania Kartika Aurelia", gender: "F" },
+                { name: "Helsa Manuela", gender: "F" },
+                { name: "Christine Tifani Ruth Hutagalung", gender: "F" },
+                { name: "Xavian Wijaya", gender: "M" },
+                { name: "Yuka Prasetya", gender: "M" },
+                { name: "Andro Eleazar", gender: "M" },
+                { name: "Semeia Giel Gracia", gender: "F" },
+                { name: "Brumentius Rijanto", gender: "M" },
+                { name: "Ameliana Sofianto", gender: "F" },
+                { name: "Kenneth Frederick Djohari", gender: "M" },
+                { name: "Beatrice Nathania Lay", gender: "F" },
+                { name: "Michaela Makino", gender: "F" },
+                { name: "Theodora Phang", gender: "F" },
+                { name: "Moses Jelani", gender: "M" },
+                { name: "Emmanuella Simanjuntak", gender: "F" },
+                { name: "Calista Maity S", gender: "F" },
+                { name: "Karenina Tannia", gender: "F" },
+                { name: "Fristisia Pratama", gender: "M" },
+                { name: "Enjel Gloria Putri Dimara", gender: "F" },
+                { name: "Janssen Shane Seldafide Palondongan", gender: "M" },
+                { name: "Leticia Stean Soegianto", gender: "F" }
+            ]
+        };
+
         const galleryData = {
             day1: [],
             day2: [],
@@ -438,6 +502,7 @@
         let currentCategory = 'day1';
         let currentIndex = 0;
         let isMessageLightbox = false;
+        let selectedGenderFilter = null; // null = normal (semua tampil), 'F' = perempuan, 'M' = laki-laki
 
         function escapeHtml(text) {
             return String(text || '')
@@ -447,6 +512,106 @@
                 .replace(/"/g, "&quot;")
                 .replace(/'/g, "&#039;");
         }
+
+        function setGenderFilter(gender) {
+            if (gender === null) {
+                selectedGenderFilter = null;
+            } else {
+                selectedGenderFilter = selectedGenderFilter === gender ? null : gender;
+            }
+            renderRosterDisplay();
+        }
+
+        window.setGenderFilter = setGenderFilter;
+
+        function renderRosterDisplay() {
+            const summaryEl = document.getElementById('rosterSummary');
+            const pembinaEl = document.getElementById('pembinaDisplay');
+            const anggotaEl = document.getElementById('anggotaDisplay');
+            const keyword = (document.getElementById('searchRoster')?.value || "").trim().toLowerCase();
+
+            const allPeople = [
+                ...ROSTER_DATA.pembina.map((p) => ({ ...p, groupType: "Pembimbing" })),
+                ...ROSTER_DATA.anggota.map((a) => ({ ...a, groupType: "Anggota" }))
+            ];
+            const totalRecorded = allPeople.length;
+            const totalFemale = allPeople.filter((p) => p.gender === "F").length;
+            const totalMale = allPeople.filter((p) => p.gender === "M").length;
+
+            const totalClass = selectedGenderFilter === null
+                ? "bg-apokalipto-yellow/15 border-apokalipto-yellow ring-1 ring-apokalipto-yellow/40"
+                : "bg-black/50 border-apokalipto-border hover:border-apokalipto-yellow/70";
+            const femaleClass = selectedGenderFilter === "F"
+                ? "bg-pink-500/20 border-pink-400 ring-1 ring-pink-400/50"
+                : "bg-black/50 border-apokalipto-border hover:border-pink-400/70";
+            const maleClass = selectedGenderFilter === "M"
+                ? "bg-sky-500/20 border-sky-400 ring-1 ring-sky-400/50"
+                : "bg-black/50 border-apokalipto-border hover:border-sky-400/70";
+
+            summaryEl.innerHTML = `
+                <button type="button" onclick="setGenderFilter(null)" class="${totalClass} border rounded-2xl p-3.5 text-center transition touch-manipulation">
+                    <div class="text-xl font-extrabold text-white">${totalRecorded}</div>
+                    <div class="text-[11px] text-gray-300 mt-0.5">Total Kelompok <span class="text-[10px] text-gray-500">(klik)</span></div>
+                </button>
+                <div class="bg-black/50 border border-apokalipto-border rounded-2xl p-3.5 text-center">
+                    <div class="text-xl font-extrabold text-apokalipto-yellow">${ROSTER_DATA.pembina.length}</div>
+                    <div class="text-[11px] text-gray-400 mt-0.5">Pembimbing</div>
+                </div>
+                <div class="bg-black/50 border border-apokalipto-border rounded-2xl p-3.5 text-center">
+                    <div class="text-xl font-extrabold text-white">${ROSTER_DATA.anggota.length}</div>
+                    <div class="text-[11px] text-gray-400 mt-0.5">Anggota</div>
+                </div>
+                <button type="button" onclick="setGenderFilter('F')" class="${femaleClass} border rounded-2xl p-3.5 text-center transition touch-manipulation">
+                    <div class="text-xl font-extrabold text-pink-300">${totalFemale}</div>
+                    <div class="text-[11px] text-gray-300 mt-0.5">Perempuan <span class="text-[10px] text-gray-500">(klik)</span></div>
+                </button>
+                <button type="button" onclick="setGenderFilter('M')" class="${maleClass} border rounded-2xl p-3.5 text-center transition touch-manipulation">
+                    <div class="text-xl font-extrabold text-sky-300">${totalMale}</div>
+                    <div class="text-[11px] text-gray-300 mt-0.5">Laki-laki <span class="text-[10px] text-gray-500">(klik)</span></div>
+                </button>
+            `;
+
+            const matchFilter = (person) => {
+                const matchGender = !selectedGenderFilter || person.gender === selectedGenderFilter;
+                const matchKeyword = !keyword
+                    || person.name.toLowerCase().includes(keyword)
+                    || (person.role || "").toLowerCase().includes(keyword);
+                return matchGender && matchKeyword;
+            };
+
+            const filteredPembina = ROSTER_DATA.pembina.filter(matchFilter);
+            const filteredAnggota = ROSTER_DATA.anggota.filter(matchFilter);
+
+            pembinaEl.innerHTML = filteredPembina.length
+                ? filteredPembina.map((p) => `
+                    <div class="bg-black/50 border border-apokalipto-yellow/35 rounded-2xl p-4 flex items-center justify-between gap-3">
+                        <div>
+                            <div class="font-bold text-white text-sm">${escapeHtml(p.name)}</div>
+                            <div class="text-xs text-apokalipto-yellow mt-0.5">${escapeHtml(p.role || "Pembimbing Apokalipto")}</div>
+                        </div>
+                        <span class="text-[11px] font-bold px-2.5 py-1 rounded-full bg-apokalipto-yellow/15 text-apokalipto-yellow">
+                            ${p.gender === "M" ? "Laki-laki" : "Perempuan"}
+                        </span>
+                    </div>
+                `).join("")
+                : '<div class="col-span-full text-xs text-gray-500 py-2">Tidak ada pembimbing yang cocok.</div>';
+
+            anggotaEl.innerHTML = filteredAnggota.length
+                ? filteredAnggota.map((a, idx) => `
+                    <div class="bg-black/45 border border-apokalipto-border/80 rounded-xl px-3.5 py-2.5 flex items-center justify-between gap-2">
+                        <span class="text-sm font-semibold text-gray-100 truncate">
+                            <span class="text-xs text-gray-500 mr-1.5">${idx + 1}.</span>${escapeHtml(a.name)}
+                        </span>
+                        <span class="text-[10px] font-bold px-2 py-0.5 rounded-md ${a.gender === "F" ? "bg-pink-500/15 text-pink-300" : "bg-sky-500/15 text-sky-300"} shrink-0">
+                            ${a.gender === "F" ? "P" : "L"}
+                        </span>
+                    </div>
+                `).join("")
+                : '<div class="col-span-full text-xs text-gray-500 py-2">Tidak ada anggota yang cocok.</div>';
+        }
+
+        document.getElementById('searchRoster').addEventListener('input', renderRosterDisplay);
+        renderRosterDisplay();
 
         function sanitizeMediaSrc(src) {
             if (!src || typeof src !== "string") return "";
