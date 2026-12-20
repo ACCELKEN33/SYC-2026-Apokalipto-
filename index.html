@@ -170,16 +170,18 @@
                     <textarea id="isiPesan" rows="4" required placeholder="Tulis pesan atau kesan kegiatan di sini..." class="w-full bg-black border border-apokalipto-border rounded-xl px-4 py-3 text-white focus:outline-none focus:border-apokalipto-yellow transition"></textarea>
                 </div>
 
-                <!-- Import Foto / Video dari Galeri HP -->
+                <!-- Import Banyak Foto / Video dari Galeri HP -->
                 <div>
-                    <label class="block text-xs font-bold uppercase tracking-wider text-gray-400 mb-2">Import Foto / Video dari HP (Opsional)</label>
-                    <input type="file" id="fotoFile" accept="image/*,video/*" class="w-full bg-black border border-apokalipto-border rounded-xl px-4 py-2.5 text-sm text-gray-300 file:mr-4 file:py-2 file:px-4 file:rounded-lg file:border-0 file:text-xs file:font-bold file:bg-apokalipto-yellow file:text-black hover:file:bg-apokalipto-yellowHover focus:outline-none focus:border-apokalipto-yellow transition">
+                    <label class="block text-xs font-bold uppercase tracking-wider text-gray-400 mb-2">Import Foto / Video dari HP (Bisa Lebih dari 1, Opsional)</label>
+                    <input type="file" id="fotoFile" accept="image/*,video/*" multiple class="w-full bg-black border border-apokalipto-border rounded-xl px-4 py-2.5 text-sm text-gray-300 file:mr-4 file:py-2 file:px-4 file:rounded-lg file:border-0 file:text-xs file:font-bold file:bg-apokalipto-yellow file:text-black hover:file:bg-apokalipto-yellowHover focus:outline-none focus:border-apokalipto-yellow transition">
+                    <p class="text-[11px] text-gray-500 mt-1.5">Maksimal 6 file per pesan • Foto maks 10 MB/file • Video file langsung maks ~700 KB/file.</p>
+
                     <div id="fotoPreview" class="hidden mt-3 relative bg-black/60 border border-apokalipto-border rounded-2xl p-3">
-                        <div class="flex justify-between items-center mb-2">
-                            <span id="fotoName" class="text-xs text-gray-400 truncate max-w-[75%]"></span>
-                            <button type="button" id="btnHapusFoto" class="text-xs font-bold text-red-400 hover:text-red-300">Hapus Media</button>
+                        <div class="flex justify-between items-center gap-2 mb-3">
+                            <span id="fotoName" class="text-xs font-semibold text-gray-300 truncate max-w-[75%]"></span>
+                            <button type="button" id="btnHapusFoto" class="text-xs font-bold text-red-400 hover:text-red-300 shrink-0">Hapus Semua</button>
                         </div>
-                        <div id="previewBox" class="rounded-xl overflow-hidden max-h-64 flex justify-center bg-black"></div>
+                        <div id="previewBox" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
                     </div>
                 </div>
 
@@ -453,9 +455,10 @@
         const SUGGESTIONS_COLLECTION = "apokalipto_suggestions";
         const GALLERY_COLLECTION = "apokalipto_gallery";
         const EDIT_WINDOW_MS = 10 * 60 * 1000;
+        const MAX_FILES_PER_MESSAGE = 6;
         const MAX_INPUT_PHOTO_SIZE = 10 * 1024 * 1024;
         const MAX_INPUT_VIDEO_SIZE = 700 * 1024;
-        const MAX_COMPRESSED_CHARS = 700000;
+        const MAX_COMPRESSED_CHARS = 350000;
         const INITIAL_MESSAGE_LIMIT = 20;
         const LOAD_MORE_STEP = 20;
 
@@ -499,10 +502,12 @@
 
         let customGalleryItems = [];
         let activeGalleryList = [];
+        let messageLightboxList = [];
+        let messageLightboxIndex = 0;
         let currentCategory = 'day1';
         let currentIndex = 0;
         let isMessageLightbox = false;
-        let selectedGenderFilter = null; // null = normal (semua tampil), 'F' = perempuan, 'M' = laki-laki
+        let selectedGenderFilter = null;
 
         function escapeHtml(text) {
             return String(text || '')
@@ -630,6 +635,16 @@
                 }
             } catch (_) {}
             return "";
+        }
+
+        function getMessageMediaList(data) {
+            if (!data) return [];
+            const rawList = Array.isArray(data.mediaList) && data.mediaList.length > 0
+                ? data.mediaList
+                : (data.photoData || data.mediaUrl ? [data.photoData || data.mediaUrl] : []);
+            return rawList
+                .map((item) => sanitizeMediaSrc(typeof item === "string" ? item : (item?.url || item?.photoData || "")))
+                .filter(Boolean);
         }
 
         function isVideoSrc(src) {
@@ -919,6 +934,20 @@
             descEl.classList.toggle('hidden', !item.desc);
         }
 
+        function updateMessageLightboxContent() {
+            isMessageLightbox = true;
+            const total = messageLightboxList.length;
+            setLightboxNavVisibility(total > 1);
+            const entry = messageLightboxList[messageLightboxIndex];
+            if (!entry || !entry.src) return;
+            showLightboxMedia(entry.src, isVideoSrc(entry.src));
+            const counterText = total > 1 ? ` (${messageLightboxIndex + 1}/${total})` : "";
+            document.getElementById('lightboxTitle').innerText = `Media dari ${entry.senderName || 'Anggota'}${counterText}`;
+            const descEl = document.getElementById('lightboxDesc');
+            descEl.innerText = entry.message || "";
+            descEl.classList.toggle('hidden', !entry.message);
+        }
+
         function openLightbox(category, index) {
             currentCategory = category;
             activeGalleryList = getCombinedGalleryForDay(category);
@@ -929,19 +958,20 @@
             document.getElementById('lightbox').classList.remove('hidden');
         }
 
-        function openMessageLightbox(messageId) {
+        function openMessageLightbox(messageId, mediaIndex = 0) {
             const target = allMessages.find((m) => String(m.id) === String(messageId));
             if (!target) return;
-            const safeMedia = sanitizeMediaSrc(target.photoData || target.mediaUrl);
-            if (!safeMedia) return;
+            const mediaItems = getMessageMediaList(target);
+            if (mediaItems.length === 0) return;
 
-            isMessageLightbox = true;
-            setLightboxNavVisibility(false);
-            showLightboxMedia(safeMedia, isVideoSrc(safeMedia));
-            document.getElementById('lightboxTitle').innerText = `Media dari ${target.name || 'Anggota'}`;
-            const descEl = document.getElementById('lightboxDesc');
-            descEl.innerText = target.message || "";
-            descEl.classList.toggle('hidden', !target.message);
+            const safeIdx = Math.max(0, Math.min(Number(mediaIndex) || 0, mediaItems.length - 1));
+            messageLightboxList = mediaItems.map((src) => ({
+                src,
+                senderName: target.name || 'Anggota',
+                message: target.message || ""
+            }));
+            messageLightboxIndex = safeIdx;
+            updateMessageLightboxContent();
             document.getElementById('lightbox').classList.remove('hidden');
         }
 
@@ -953,12 +983,19 @@
             document.getElementById('lightbox').classList.add('hidden');
             if (isMessageLightbox) {
                 isMessageLightbox = false;
+                messageLightboxList = [];
+                messageLightboxIndex = 0;
                 setLightboxNavVisibility(true);
             }
         }
 
         function nextPhoto() {
-            if (isMessageLightbox) return;
+            if (isMessageLightbox) {
+                if (messageLightboxList.length <= 1) return;
+                messageLightboxIndex = (messageLightboxIndex + 1) % messageLightboxList.length;
+                updateMessageLightboxContent();
+                return;
+            }
             const list = activeGalleryList.length > 0 ? activeGalleryList : getCombinedGalleryForDay(currentCategory);
             const nextIdx = findNextPhotoIndex(list, currentIndex, 1);
             if (nextIdx === -1) return;
@@ -967,7 +1004,12 @@
         }
 
         function prevPhoto() {
-            if (isMessageLightbox) return;
+            if (isMessageLightbox) {
+                if (messageLightboxList.length <= 1) return;
+                messageLightboxIndex = (messageLightboxIndex - 1 + messageLightboxList.length) % messageLightboxList.length;
+                updateMessageLightboxContent();
+                return;
+            }
             const list = activeGalleryList.length > 0 ? activeGalleryList : getCombinedGalleryForDay(currentCategory);
             const prevIdx = findNextPhotoIndex(list, currentIndex, -1);
             if (prevIdx === -1) return;
@@ -1173,8 +1215,7 @@
         const btnSelectAllDeviceChats = document.getElementById('btnSelectAllDeviceChats');
         const btnClearAllDeviceChats = document.getElementById('btnClearAllDeviceChats');
 
-        let selectedPhoto = null;
-        let previewObjectUrl = null;
+        let selectedMediaItems = []; // [{ id, file, url, isVid }]
         let allMessages = [];
         let bannedClients = [];
         let adminUnlocked = false;
@@ -1308,14 +1349,15 @@
             adminChatList.innerHTML = list.map((msg) => {
                 const safeIdJs = JSON.stringify(String(msg.id));
                 const safeNameJs = JSON.stringify(String(msg.name || ""));
-                const previewText = escapeHtml((msg.message || "").trim() || (msg.photoData ? "[Media saja]" : "-"));
+                const mediaCount = getMessageMediaList(msg).length;
+                const previewText = escapeHtml((msg.message || "").trim() || (mediaCount > 0 ? `[${mediaCount} media]` : "-"));
                 return `
                     <div class="flex items-start justify-between gap-3 bg-black/60 border border-apokalipto-border/80 p-3 rounded-xl text-xs">
                         <div class="min-w-0 flex-1">
                             <div class="flex items-center gap-2 flex-wrap">
                                 <span class="font-bold text-apokalipto-yellow">${escapeHtml(msg.name || "Anggota")}</span>
                                 <span class="text-[11px] text-gray-500">${formatFirestoreTime(msg)}</span>
-                                ${msg.photoData ? '<span class="text-[10px] text-gray-400">• Ada media</span>' : ''}
+                                ${mediaCount > 0 ? `<span class="text-[10px] text-gray-400">• ${mediaCount} media</span>` : ''}
                             </div>
                             <p class="text-gray-300 mt-1 line-clamp-2 whitespace-pre-line">${previewText}</p>
                         </div>
@@ -1620,7 +1662,8 @@
             } else {
                 deviceChatCheckboxList.innerHTML = deviceMessages.map((msg) => {
                     const isTrigger = String(msg.id) === String(triggerMessageId);
-                    const previewText = escapeHtml((msg.message || "").trim() || (msg.photoData ? "[Media saja]" : "-"));
+                    const mediaCount = getMessageMediaList(msg).length;
+                    const previewText = escapeHtml((msg.message || "").trim() || (mediaCount > 0 ? `[${mediaCount} media]` : "-"));
                     const msgName = escapeHtml(msg.name || "Anggota");
                     return `
                         <label class="flex items-start gap-2.5 bg-black/60 border border-apokalipto-border/80 hover:border-apokalipto-yellow/60 p-3 rounded-xl cursor-pointer transition">
@@ -1628,7 +1671,7 @@
                             <div class="min-w-0 flex-1 text-xs">
                                 <div class="flex items-center justify-between gap-2">
                                     <span class="font-bold text-apokalipto-yellow">${msgName}</span>
-                                    ${msg.photoData ? '<span class="text-[10px] text-gray-400">Ada media</span>' : ''}
+                                    ${mediaCount > 0 ? `<span class="text-[10px] text-gray-400">${mediaCount} media</span>` : ''}
                                 </div>
                                 <p class="text-gray-300 mt-0.5 line-clamp-2 whitespace-pre-line">${previewText}</p>
                             </div>
@@ -1706,54 +1749,112 @@
             setTimeout(() => notifAlert.classList.add('hidden'), 4500);
         }
 
-        function resetPhotoSelection() {
-            selectedPhoto = null;
-            fotoInput.value = "";
-            if (previewObjectUrl) {
-                URL.revokeObjectURL(previewObjectUrl);
-                previewObjectUrl = null;
+        function renderSelectedMediaPreview() {
+            selectedMediaItems.forEach((item) => {
+                if (!item.url && item.file) {
+                    item.url = URL.createObjectURL(item.file);
+                }
+            });
+
+            if (selectedMediaItems.length === 0) {
+                fotoName.innerText = "";
+                previewBox.innerHTML = "";
+                fotoPreview.classList.add('hidden');
+                return;
             }
+
+            const totalBytes = selectedMediaItems.reduce((sum, item) => sum + (item.file?.size || 0), 0);
+            fotoName.innerText = `${selectedMediaItems.length} file dipilih (${(totalBytes / (1024 * 1024)).toFixed(2)} MB)`;
+
+            previewBox.innerHTML = selectedMediaItems.map((item, idx) => {
+                const mediaEl = item.isVid
+                    ? `<video src="${escapeHtml(item.url)}" controls playsinline class="w-full h-36 object-cover bg-black rounded-lg"></video>`
+                    : `<img src="${escapeHtml(item.url)}" alt="${escapeHtml(item.file.name)}" class="w-full h-36 object-cover bg-black rounded-lg">`;
+                return `
+                    <div class="bg-black/75 border border-apokalipto-border/80 rounded-xl p-2 flex flex-col gap-2">
+                        ${mediaEl}
+                        <div class="flex items-center justify-between gap-2 text-[11px]">
+                            <span class="text-gray-300 truncate">${idx + 1}. ${escapeHtml(item.file.name)}</span>
+                            <button type="button" onclick="removeSelectedMedia(${idx})" class="text-red-400 hover:text-red-300 font-bold shrink-0">Hapus</button>
+                        </div>
+                    </div>
+                `;
+            }).join("");
+
+            fotoPreview.classList.remove('hidden');
+        }
+
+        function removeSelectedMedia(index) {
+            const target = selectedMediaItems[index];
+            if (target && target.url) {
+                URL.revokeObjectURL(target.url);
+            }
+            selectedMediaItems.splice(index, 1);
+            if (selectedMediaItems.length === 0) {
+                fotoInput.value = "";
+            }
+            renderSelectedMediaPreview();
+        }
+
+        window.removeSelectedMedia = removeSelectedMedia;
+
+        function resetPhotoSelection() {
+            selectedMediaItems.forEach((item) => {
+                if (item.url) URL.revokeObjectURL(item.url);
+            });
+            selectedMediaItems = [];
+            fotoInput.value = "";
             previewBox.innerHTML = "";
             fotoName.innerText = "";
             fotoPreview.classList.add('hidden');
         }
 
         fotoInput.addEventListener('change', () => {
-            const file = fotoInput.files[0];
-            if (!file) {
-                resetPhotoSelection();
+            const files = Array.from(fotoInput.files || []);
+            if (files.length === 0) return;
+
+            const remainingSlots = MAX_FILES_PER_MESSAGE - selectedMediaItems.length;
+            if (remainingSlots <= 0) {
+                fotoInput.value = "";
+                showNotif('error', `❌ Maksimal ${MAX_FILES_PER_MESSAGE} file per pesan.`);
                 return;
             }
 
-            const isImg = file.type.startsWith('image/');
-            const isVid = file.type.startsWith('video/');
-
-            if (!isImg && !isVid) {
-                resetPhotoSelection();
-                showNotif('error', "❌ Pilih file foto atau video yang valid.");
-                return;
+            const batch = files.slice(0, remainingSlots);
+            if (files.length > remainingSlots) {
+                showNotif('error', `⚠️ Hanya ${remainingSlots} file pertama yang ditambahkan (maksimal ${MAX_FILES_PER_MESSAGE} file per pesan).`);
             }
 
-            if (isImg && file.size > MAX_INPUT_PHOTO_SIZE) {
-                resetPhotoSelection();
-                showNotif('error', "❌ Ukuran foto maksimal 10 MB.");
-                return;
+            let addedCount = 0;
+            for (const file of batch) {
+                const isImg = file.type.startsWith('image/');
+                const isVid = file.type.startsWith('video/');
+
+                if (!isImg && !isVid) {
+                    showNotif('error', `❌ File "${file.name}" bukan foto atau video yang valid.`);
+                    continue;
+                }
+                if (isImg && file.size > MAX_INPUT_PHOTO_SIZE) {
+                    showNotif('error', `❌ Foto "${file.name}" melebihi batas maksimal 10 MB.`);
+                    continue;
+                }
+                if (isVid && file.size > MAX_INPUT_VIDEO_SIZE) {
+                    showNotif('error', `❌ Video "${file.name}" melebihi batas ~700 KB untuk upload langsung.`);
+                    continue;
+                }
+
+                selectedMediaItems.push({
+                    file,
+                    url: "",
+                    isVid
+                });
+                addedCount++;
             }
 
-            if (isVid && file.size > MAX_INPUT_VIDEO_SIZE) {
-                resetPhotoSelection();
-                showNotif('error', "❌ Ukuran video file langsung maksimal ~700 KB.");
-                return;
+            fotoInput.value = "";
+            if (addedCount > 0) {
+                renderSelectedMediaPreview();
             }
-
-            if (previewObjectUrl) URL.revokeObjectURL(previewObjectUrl);
-            selectedPhoto = file;
-            previewObjectUrl = URL.createObjectURL(file);
-            fotoName.innerText = `${file.name} (${(file.size / (1024 * 1024)).toFixed(2)} MB)`;
-            previewBox.innerHTML = isVid
-                ? `<video src="${previewObjectUrl}" controls playsinline class="max-h-60 w-auto object-contain rounded-xl bg-black"></video>`
-                : `<img src="${previewObjectUrl}" alt="Preview" class="max-h-60 w-auto object-contain rounded-xl">`;
-            fotoPreview.classList.remove('hidden');
         });
 
         btnHapusFoto.addEventListener('click', resetPhotoSelection);
@@ -1766,7 +1867,7 @@
                     img.onload = () => {
                         const canvas = document.createElement('canvas');
                         const ctx = canvas.getContext('2d');
-                        const maxDim = 900;
+                        const maxDim = 800;
                         let { width, height } = img;
 
                         if (width > maxDim || height > maxDim) {
@@ -1783,23 +1884,23 @@
                         canvas.height = height;
                         ctx.drawImage(img, 0, 0, width, height);
 
-                        let quality = 0.75;
+                        let quality = 0.72;
                         let dataUrl = canvas.toDataURL('image/jpeg', quality);
-                        while (dataUrl.length > MAX_COMPRESSED_CHARS && quality > 0.3) {
+                        while (dataUrl.length > MAX_COMPRESSED_CHARS && quality > 0.25) {
                             quality -= 0.1;
                             dataUrl = canvas.toDataURL('image/jpeg', quality);
                         }
 
                         if (dataUrl.length > MAX_COMPRESSED_CHARS) {
-                            reject(new Error("Foto terlalu detail/besar meski sudah dikompres."));
+                            reject(new Error(`Foto "${file.name}" terlalu detail/besar meski sudah dikompres.`));
                             return;
                         }
                         resolve(dataUrl);
                     };
-                    img.onerror = () => reject(new Error("Gagal membaca gambar."));
+                    img.onerror = () => reject(new Error(`Gagal membaca gambar "${file.name}".`));
                     img.src = ev.target.result;
                 };
-                reader.onerror = () => reject(new Error("Gagal membuka file."));
+                reader.onerror = () => reject(new Error(`Gagal membuka file "${file.name}".`));
                 reader.readAsDataURL(file);
             });
         }
@@ -1865,9 +1966,12 @@
             itemsToRender.forEach((data) => {
                 const timeString = formatFirestoreTime(data);
                 const safeIdJs = JSON.stringify(String(data.id));
-                const safeMedia = sanitizeMediaSrc(data.photoData || data.mediaUrl);
-                const mediaHtml = safeMedia
-                    ? isVideoSrc(safeMedia)
+                const mediaList = getMessageMediaList(data);
+
+                let mediaHtml = "";
+                if (mediaList.length === 1) {
+                    const safeMedia = mediaList[0];
+                    mediaHtml = isVideoSrc(safeMedia)
                         ? `
                             <div class="mt-3 rounded-xl overflow-hidden bg-black border border-apokalipto-border">
                                 <video src="${safeMedia}" controls playsinline preload="metadata" class="w-full max-h-80 object-contain bg-black"></video>
@@ -1875,13 +1979,37 @@
                         `
                         : `
                             <div class="group relative mt-3 rounded-xl overflow-hidden bg-black border border-apokalipto-border">
-                                <img src="${safeMedia}" alt="Foto dari ${escapeHtml(data.name)}" loading="lazy" decoding="async" onclick='openMessageLightbox(${safeIdJs})' class="w-full max-h-80 object-contain bg-black cursor-zoom-in transition duration-300 group-hover:scale-[1.015]">
-                                <button type="button" onclick='openMessageLightbox(${safeIdJs})' class="absolute bottom-2.5 right-2.5 px-3 py-1.5 rounded-lg text-xs font-bold bg-black/80 hover:bg-apokalipto-yellow text-white hover:text-black border border-white/15 transition backdrop-blur-sm">
+                                <img src="${safeMedia}" alt="Foto dari ${escapeHtml(data.name)}" loading="lazy" decoding="async" onclick='openMessageLightbox(${safeIdJs}, 0)' class="w-full max-h-80 object-contain bg-black cursor-zoom-in transition duration-300 group-hover:scale-[1.015]">
+                                <button type="button" onclick='openMessageLightbox(${safeIdJs}, 0)' class="absolute bottom-2.5 right-2.5 px-3 py-1.5 rounded-lg text-xs font-bold bg-black/80 hover:bg-apokalipto-yellow text-white hover:text-black border border-white/15 transition backdrop-blur-sm">
                                     🔍 Perbesar
                                 </button>
                             </div>
-                        `
-                    : "";
+                        `;
+                } else if (mediaList.length > 1) {
+                    const tilesHtml = mediaList.map((safeMedia, mIdx) => {
+                        if (isVideoSrc(safeMedia)) {
+                            return `
+                                <div class="rounded-xl overflow-hidden bg-black border border-apokalipto-border">
+                                    <video src="${safeMedia}" controls playsinline preload="metadata" class="w-full h-48 object-cover bg-black"></video>
+                                </div>
+                            `;
+                        }
+                        return `
+                            <div class="group relative rounded-xl overflow-hidden bg-black border border-apokalipto-border aspect-square">
+                                <img src="${safeMedia}" alt="Foto ${mIdx + 1} dari ${escapeHtml(data.name)}" loading="lazy" decoding="async" onclick='openMessageLightbox(${safeIdJs}, ${mIdx})' class="w-full h-full object-cover bg-black cursor-zoom-in transition duration-300 group-hover:scale-105">
+                                <button type="button" onclick='openMessageLightbox(${safeIdJs}, ${mIdx})' class="absolute bottom-2 right-2 px-2.5 py-1 rounded-lg text-[11px] font-bold bg-black/80 hover:bg-apokalipto-yellow text-white hover:text-black border border-white/15 transition backdrop-blur-sm">
+                                    🔍 ${mIdx + 1}/${mediaList.length}
+                                </button>
+                            </div>
+                        `;
+                    }).join("");
+
+                    mediaHtml = `
+                        <div class="mt-3 grid grid-cols-2 sm:grid-cols-3 gap-2.5">
+                            ${tilesHtml}
+                        </div>
+                    `;
+                }
 
                 const safeNameJs = JSON.stringify(String(data.name || ""));
                 const safeClientIdJs = JSON.stringify(String(data.clientId || ""));
@@ -1964,20 +2092,24 @@
 
             btnKirim.disabled = true;
             const originalBtnText = btnKirim.innerText;
-            btnKirim.innerText = selectedPhoto ? "Memproses & mengirim..." : "Mengirim pesan...";
+            btnKirim.innerText = selectedMediaItems.length > 0
+                ? `Memproses ${selectedMediaItems.length} media & mengirim...`
+                : "Mengirim pesan...";
 
             try {
-                let photoData = "";
-                if (selectedPhoto) {
-                    photoData = selectedPhoto.type.startsWith('video/')
-                        ? await readFileAsDataUrl(selectedPhoto)
-                        : await compressPhotoToBase64(selectedPhoto);
+                const mediaList = [];
+                for (const item of selectedMediaItems) {
+                    const encoded = item.isVid
+                        ? await readFileAsDataUrl(item.file)
+                        : await compressPhotoToBase64(item.file);
+                    mediaList.push(encoded);
                 }
 
                 await addDoc(collection(db, "apokalipto_messages"), {
                     name: nama,
                     message: pesan,
-                    photoData,
+                    photoData: mediaList[0] || "",
+                    mediaList,
                     clientId: currentClientId,
                     sessionId: currentSessionId,
                     senderTz: getUserTimeZoneLabel(),
